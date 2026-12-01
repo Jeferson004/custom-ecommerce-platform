@@ -1,61 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getProductById, getProducts } from '../../../api/products';
+import { getProductById } from '../../../api/products';
 import { addCartItem } from '../../../api/cart';
 import ProductCard from '../../../components/ProductCard';
 import styles from './productDetails.module.scss';
-import CustomerLoading from '../../../components/Loadings/CustomerLoading';
+import PageLoader from '../../../components/PageLoader';
+import useInventory from '../../../hooks/useInventory';
+import useProducts from '../../../hooks/useProducts';
 
 function ProductDetails() {
     const { id } = useParams();
+
+    // Shared data hooks
+    const { getStockQuantity, loadingInventory, inventoryError } = useInventory();
+    const { products, loadingProducts, productsError } = useProducts();
 
     // Selected product states
     const [product, setProduct] = useState(null);
     const [loadingProduct, setLoadingProduct] = useState(true);
     const [productError, setProductError] = useState('');
 
-    // Related products states
-    const [products, setProducts] = useState([]);
-    const [loadingProducts, setLoadingProducts] = useState(true);
-    const [productsError, setProductsError] = useState('');
-
     // Add to cart states
     const [addingToCart, setAddingToCart] = useState(false);
     const [cartMessage, setCartMessage] = useState('');
     const [cartError, setCartError] = useState('');
-
-    // Fetch all products
-    useEffect(() => {
-        let ignore = false;
-
-        const loadProducts = async () => {
-            try {
-                const data = await getProducts();
-
-                if (!Array.isArray(data)) {
-                    throw new Error('The products API did not return an array.');
-                }
-
-                if (!ignore) {
-                    setProducts(data);
-                }
-            } catch (error) {
-                if (!ignore) {
-                    setProductsError(error.message);
-                }
-            } finally {
-                if (!ignore) {
-                    setLoadingProducts(false);
-                }
-            }
-        };
-
-        loadProducts();
-
-        return () => {
-            ignore = true;
-        };
-    }, []);
 
     // Fetch selected product
     useEffect(() => {
@@ -65,6 +33,10 @@ function ProductDetails() {
             setLoadingProduct(true);
             setProductError('');
             setProduct(null);
+
+            // Clear previous product's cart messages
+            setCartMessage('');
+            setCartError('');
 
             try {
                 const data = await getProductById(id);
@@ -92,7 +64,21 @@ function ProductDetails() {
 
     // Add selected product to cart
     const handleAddToCart = async () => {
-        if (!product) return;
+        if (!product || addingToCart) return;
+
+        const stockQuantity = getStockQuantity(product.id);
+
+        if (stockQuantity === null) {
+            setCartMessage('');
+            setCartError('Unable to verify product stock. Please try again.');
+            return;
+        }
+
+        if (stockQuantity < 1) {
+            setCartMessage('');
+            setCartError('Out of stock.');
+            return;
+        }
 
         setAddingToCart(true);
         setCartMessage('');
@@ -110,7 +96,7 @@ function ProductDetails() {
 
     // Product loading state
     if (loadingProduct) {
-        return <CustomerLoading />;
+        return <PageLoader />;
     }
 
     // Product error state
@@ -129,7 +115,7 @@ function ProductDetails() {
                         : productError}
                 </p>
 
-                <Link to="/customer/">Back to products</Link>
+                <Link to="/customer">Back to products</Link>
             </div>
         );
     }
@@ -146,6 +132,8 @@ function ProductDetails() {
     }
 
     const price = Number(product.price);
+    const stockQuantity = getStockQuantity(product.id);
+    const isOutOfStock = stockQuantity !== null && stockQuantity < 1;
 
     // Exclude currently selected product
     const otherProducts = products.filter((item) => String(item.id) !== String(product.id));
@@ -156,7 +144,7 @@ function ProductDetails() {
                 ← Back to products
             </Link>
 
-            {/* ========== Product Preview Section ========== */}
+            {/* Product Preview Section */}
             <section className={styles.productPreviewSection}>
                 <div className={styles.imagePlaceholder}>No image available</div>
 
@@ -178,8 +166,21 @@ function ProductDetails() {
                         {product.description || 'No description available.'}
                     </p>
 
-                    <button type="button" onClick={handleAddToCart} disabled={addingToCart}>
-                        {addingToCart ? 'Adding...' : 'Add to Cart'}
+                    <p>
+                        {loadingInventory
+                            ? 'Checking stock...'
+                            : inventoryError
+                              ? 'Stock unavailable'
+                              : `Stock: ${stockQuantity}`}
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={handleAddToCart}
+                        disabled={
+                            addingToCart || loadingInventory || Boolean(inventoryError) || isOutOfStock
+                        }>
+                        {addingToCart ? 'Adding...' : isOutOfStock ? 'Out of stock' : 'Add to Cart'}
                     </button>
 
                     {cartMessage && <p role="status">{cartMessage}</p>}
@@ -187,7 +188,7 @@ function ProductDetails() {
                 </div>
             </section>
 
-            {/* ========== Other Products Section ========== */}
+            {/* Other Products Section */}
             <section className={styles.otherProductsSection}>
                 {loadingProducts ? (
                     <p role="status" className={styles.message}>
@@ -202,7 +203,11 @@ function ProductDetails() {
                 ) : (
                     <div className={styles.productGrid}>
                         {otherProducts.map((item) => (
-                            <ProductCard key={item.id} product={item} />
+                            <ProductCard
+                                key={item.id}
+                                product={item}
+                                stockQuantity={getStockQuantity(item.id)}
+                            />
                         ))}
                     </div>
                 )}

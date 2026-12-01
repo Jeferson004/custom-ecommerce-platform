@@ -1,6 +1,6 @@
-import styles from './customerLoading.module.scss'
+import styles from './pageLoader.module.scss';
 
-function CustomerLoading({ text = 'Loading...' }) {
+function PageLoader({ text = 'Loading...' }) {
     return (
         <div className={styles.container}>
             <div className={styles.content}>
@@ -8,7 +8,7 @@ function CustomerLoading({ text = 'Loading...' }) {
                 <p className={styles.text}>{text}</p>
             </div>
         </div>
-    )
+    );
 }
 
-export default CustomerLoading;
+export default PageLoader;

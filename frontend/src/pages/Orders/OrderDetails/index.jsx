@@ -4,7 +4,7 @@ import { cancelOrder, getOrderById } from '../../../api/orders';
 import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
 import styles from './orderDetails.module.scss';
-import CustomerLoading from '../../../components/Loadings/CustomerLoading';
+import PageLoader from '../../../components/PageLoader';
 
 function OrderDetails() {
     const { id } = useParams();
@@ -76,7 +76,7 @@ function OrderDetails() {
     };
 
     if (isLoading) {
-        return <CustomerLoading />;
+        return <PageLoader />;
     }
 
     if (error && !orderData) {

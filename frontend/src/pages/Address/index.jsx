@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAddresses, createAddress, updateAddress, deleteAddress } from '../../api/addresses';
 import styles from './address.module.scss';
-import CustomerLoading from '../../components/Loadings/CustomerLoading';
+import PageLoader from '../../components/PageLoader';
 
 const emptyForm = {
     label: 'Home',
@@ -208,7 +208,7 @@ export default function Address() {
     };
 
     if (isLoading) {
-        return <CustomerLoading />;
+        return <PageLoader />;
     }
 
     return (

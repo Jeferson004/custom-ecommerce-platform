@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCart, updateCartItem, removeCartItem, clearCart } from '../../api/cart';
 import styles from './cart.module.scss';
-import CustomerLoading from '../../components/Loadings/CustomerLoading';
+import PageLoader from '../../components/PageLoader';
 
 function formatPrice(value) {
     const price = Number(value);
@@ -129,7 +129,7 @@ function Cart() {
             //     </p>
             // </div>
 
-            <CustomerLoading />
+            <PageLoader />
         );
     }
 

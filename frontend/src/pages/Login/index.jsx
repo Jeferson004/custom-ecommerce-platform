@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../configs/supabase';
 import styles from './login.module.scss';
-import CustomerLoading from '../../components/Loadings/CustomerLoading';
+import PageLoader from '../../components/PageLoader';
 
 function Login() {
     const navigate = useNavigate();
@@ -53,7 +53,7 @@ function Login() {
     };
 
     if (loading) {
-        return <CustomerLoading />;
+        return <PageLoader />;
     }
 
     return (

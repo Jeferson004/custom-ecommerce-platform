@@ -5,7 +5,7 @@ import { formatPrice } from '../../utils/formatPrice';
 import { formatDate } from '../../utils/formatDate';
 
 import styles from './orders.module.scss';
-import CustomerLoading from '../../components/Loadings/CustomerLoading';
+import PageLoader from '../../components/PageLoader';
 
 function Orders() {
     const [orders, setOrders] = useState([]);
@@ -44,7 +44,7 @@ function Orders() {
     }, []);
 
     if (isLoading) {
-        return <CustomerLoading />;
+        return <PageLoader />;
     }
 
     return (
