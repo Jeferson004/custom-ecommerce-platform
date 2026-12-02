@@ -261,6 +261,21 @@ export const activatePaymentAttempt = async (
     return result.rows[0] || null;
 };
 
+// Mark an attempt as failed when Xendit definitively rejects session creation.
+export const markPaymentAttemptCreationFailed = async (attemptId) => {
+    const result = await pool.query(
+        `UPDATE payment_attempts
+         SET status = 'creation_failed',
+             updated_at = NOW()
+         WHERE id = $1
+           AND status = 'creating'
+         RETURNING *`,
+        [attemptId],
+    );
+
+    return result.rows[0] || null;
+};
+
 // Find an attempt by its provider and provider-generated session ID.
 export const findPaymentAttemptByProviderReference = async (provider, providerReference) => {
     const result = await pool.query(

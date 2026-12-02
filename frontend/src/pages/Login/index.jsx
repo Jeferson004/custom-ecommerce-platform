@@ -1,75 +1,75 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../configs/supabase';
+import { useAuth } from '../../hooks/useAuth';
+import { validateLogin } from '../../utils/validateLogin';
 import styles from './login.module.scss';
-import PageLoader from '../../components/PageLoader';
 
 function Login() {
-    const navigate = useNavigate();
+    const { authError } = useAuth();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+
     const [loading, setLoading] = useState(false);
+    const [fieldErrors, setFieldErrors] = useState({});
     const [error, setError] = useState('');
+
+    const clearFieldError = (field) => {
+        setFieldErrors((prev) => ({
+            ...prev,
+            [field]: undefined,
+        }));
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        setLoading(true);
         setError('');
 
+        if (loading) return;
+
+        // VALIDATE LOGIN FIELDS
+        const errors = validateLogin({
+            email,
+            password,
+        });
+
+        setFieldErrors(errors);
+
+        if (Object.keys(errors).length > 0) {
+            return;
+        }
+
+        setLoading(true);
+
         try {
-            const { data, error: authError } = await supabase.auth.signInWithPassword({
-                email,
+            const { error: signInError } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
                 password,
             });
 
-            if (authError) {
-                throw authError;
+            if (signInError) {
+                setError('Invalid email or password.');
+                return;
             }
-
-            const { data: profile, error: profileError } = await supabase
-                .from('profiles')
-                .select('role')
-                .eq('id', data.user.id)
-                .single();
-
-            if (profileError || !profile) {
-                throw new Error('Unable to retrieve your account information.');
-            }
-
-            if (profile.role === 'admin' || profile.role === 'staff') {
-                navigate('/admin', { replace: true });
-            } else if (profile.role === 'customer') {
-                navigate('/customer', { replace: true });
-            } else {
-                throw new Error('Your account has an invalid role.');
-            }
-        } catch (error) {
-            setError(error.message || 'Unable to log in.');
+        } catch (caughtError) {
+            setError(caughtError.message || 'Unable to log in.');
         } finally {
             setLoading(false);
         }
     };
 
-    if (loading) {
-        return <PageLoader />;
-    }
+    const message = error || authError;
 
     return (
-        <div className={styles.loginContainer}>
-            <form onSubmit={handleSubmit}>
-                <div className={styles.headerText}>
-                    <h1>Log in</h1>
-                    <p>Sign in to access your shopping cart.</p>
-                </div>
+        <main className={styles.loginContainer}>
+            <div className={styles.headerAndDescription}>
+                <h1>Log in</h1>
+                <p>Sign in to access your shopping cart.</p>
+            </div>
 
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
-
+            <form onSubmit={handleSubmit} noValidate>
                 <div className={styles.labelAndInput}>
                     <label htmlFor="email">Email</label>
                     <input
@@ -77,9 +77,20 @@ function Login() {
                         type="email"
                         autoComplete="email"
                         value={email}
-                        onChange={(event) => setEmail(event.target.value)}
+                        onChange={(event) => {
+                            setEmail(event.target.value);
+                            clearFieldError('email');
+                        }}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                         required
                     />
+
+                    {fieldErrors.email && (
+                        <p id="email-error" className={styles.error}>
+                            {fieldErrors.email}
+                        </p>
+                    )}
                 </div>
 
                 <div className={styles.labelAndInput}>
@@ -89,21 +100,39 @@ function Login() {
                         type="password"
                         autoComplete="current-password"
                         value={password}
-                        onChange={(event) => setPassword(event.target.value)}
+                        onChange={(event) => {
+                            setPassword(event.target.value);
+                            clearFieldError('password');
+                        }}
+                        aria-invalid={Boolean(fieldErrors.password)}
+                        aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                         required
                     />
+
+                    {fieldErrors.password && (
+                        <p id="password-error" className={styles.error}>
+                            {fieldErrors.password}
+                        </p>
+                    )}
                 </div>
 
-                <button type="submit" disabled={loading}>
-                    {/* {loading ? 'Logging in...' : 'Log in'} */}
-                    Log in
-                </button>
+                <div className={styles.buttonAndLink}>
+                    {message && (
+                        <p role="alert" className={styles.error}>
+                            {message}
+                        </p>
+                    )}
 
-                <p>
-                    Don't have an account? <Link to="/register">Register</Link>
-                </p>
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Logging in...' : 'Log in'}
+                    </button>
+
+                    <p>
+                        Don't have an account? <Link to="/register">Register</Link>
+                    </p>
+                </div>
             </form>
-        </div>
+        </main>
     );
 }
 

@@ -1,24 +1,30 @@
 .loginContainer {
     width: min(100% - 2rem, 420px);
-    margin: 4rem auto;
+    margin: 120px auto;
     height: 100%;
-    
-    .headerText {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    
-    form {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
 
-    .labelAndInput {
+    .headerAndDescription {
         display: flex;
         flex-direction: column;
         row-gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        row-gap: 18px;
+    }
+
+    .labelAndInput,
+    .buttonAndLink {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    .buttonAndLink p:last-child {
+        text-align: center;
     }
 
     input {

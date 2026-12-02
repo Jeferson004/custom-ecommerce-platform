@@ -3,6 +3,7 @@ import {
     findPaymentByOrderId,
     createPaymentAttempt,
     activatePaymentAttempt,
+    markPaymentAttemptCreationFailed,
 } from '../../models/paymentModel.js';
 
 import { createPaymentSession } from './gateways/xenditGateway.js';
@@ -54,11 +55,34 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
     }
 
     // Create a new Xendit Payment Session for this attempt.
-    const session = await createPaymentSession({
-        referenceId: attempt.reference_id,
-        amount: attempt.amount,
-        description: `Payment for order #${payment.order_id}`,
-    });
+    let session;
+
+    try {
+        session = await createPaymentSession({
+            referenceId: attempt.reference_id,
+            amount: attempt.amount,
+            description: `Payment for order #${payment.order_id}`,
+        });
+    } catch (error) {
+        // Only mark definite client-side provider rejections as failed.
+        // A network error or server-side error may have an uncertain outcome.
+        if (error.statusCode >= 400 && error.statusCode < 500) {
+            try {
+                const failedAttempt = await markPaymentAttemptCreationFailed(attempt.id);
+
+                if (!failedAttempt) {
+                    console.error(`Unable to mark payment attempt ${attempt.id} as creation_failed.`);
+                }
+            } catch (cleanupError) {
+                console.error(
+                    `Failed to update payment attempt ${attempt.id} after Xendit rejected session creation:`,
+                    cleanupError,
+                );
+            }
+        }
+
+        throw error;
+    }
 
     // Save the Xendit session details against the attempt.
     const updatedAttempt = await activatePaymentAttempt(

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../configs/supabase';
 import { AuthContext } from '../contexts/AuthContext';
 
@@ -6,68 +6,86 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [authError, setAuthError] = useState('');
+
+    const currentUserIdRef = useRef(null);
+    const requestIdRef = useRef(0);
 
     useEffect(() => {
         let active = true;
 
-        const loadProfile = async (currentUser) => {
-            if (!currentUser) {
-                if (active) {
-                    setUser(null);
-                    setProfile(null);
-                }
+        async function syncSession(sessionUser) {
+            const requestId = ++requestIdRef.current;
+            const isLatest = () => active && requestId === requestIdRef.current;
+
+            if (!sessionUser) {
+                currentUserIdRef.current = null;
+                setUser(null);
+                setProfile(null);
+                setLoading(false);
                 return;
             }
 
             const { data, error } = await supabase
                 .from('profiles')
-                .select('id, name, role')
-                .eq('id', currentUser.id)
+                .select('id, role')
+                .eq('id', sessionUser.id)
                 .single();
 
-            if (!active) return;
-
-            setUser(currentUser);
-            setProfile(error ? null : data);
+            // A newer request exists, so let it finish and clear loading.
+            if (!isLatest()) return;
 
             if (error) {
-                console.error('Profile loading failed:', error);
+                console.error('Failed to load profile:', error.message);
+                currentUserIdRef.current = null;
+                setUser(null);
+                setProfile(null);
+                setAuthError('Unable to retrieve your account information.');
+                setLoading(false);
+                return;
             }
-        };
 
-        const initializeSession = async () => {
+            currentUserIdRef.current = sessionUser.id;
+            setUser(sessionUser);
+            setProfile(data);
+            setAuthError('');
+            setLoading(false);
+        }
+
+        async function initializeAuth() {
             try {
-                const {
-                    data: { session },
-                    error,
-                } = await supabase.auth.getSession();
+                const { data, error } = await supabase.auth.getSession();
 
                 if (error) throw error;
 
-                await loadProfile(session?.user ?? null);
+                await syncSession(data.session?.user ?? null);
             } catch (error) {
-                console.error('Session initialization failed:', error);
-
-                if (active) {
-                    setUser(null);
-                    setProfile(null);
-                }
-            } finally {
+                console.error('Authentication initialization failed:', error);
                 if (active) setLoading(false);
             }
-        };
+        }
 
-        initializeSession();
+        initializeAuth();
 
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'INITIAL_SESSION') return;
 
+            const nextUser = session?.user ?? null;
+
+            // Same user re-confirmed or token refreshed: nothing to reload.
+            if (nextUser && nextUser.id === currentUserIdRef.current) return;
+
+            // Runs synchronously, before Login's await resolves, so route guards wait.
+            if (nextUser) {
+                setAuthError('');
+                setLoading(true);
+            }
+
+            // Keep the callback fast; run Supabase calls after it returns.
             setTimeout(() => {
-                if (active) {
-                    loadProfile(session?.user ?? null);
-                }
+                syncSession(nextUser);
             }, 0);
         });
 
@@ -77,18 +95,19 @@ export function AuthProvider({ children }) {
         };
     }, []);
 
-    const logout = async () => {
+    async function logout() {
         const { error } = await supabase.auth.signOut();
 
         if (error) throw error;
+    }
 
-        setUser(null);
-        setProfile(null);
+    const value = {
+        user,
+        profile,
+        loading,
+        authError,
+        logout,
     };
 
-    return (
-        <AuthContext.Provider value={{ user, profile, loading, logout }}>
-            {children}
-        </AuthContext.Provider>
-    );
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
