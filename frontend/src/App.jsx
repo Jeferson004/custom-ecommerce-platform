@@ -1,33 +1,49 @@
 import { Routes, Route } from 'react-router-dom';
-import ProductPage from './pages/Product';
-import ProductDetails from './pages/Product/ProductDetails';
-import Cart from './pages/Cart/';
-import Register from './pages/Register';
-import Login from './pages/Login';
-import Address from './pages/Address';
-import Checkout from './pages/Checkout';
-import Orders from './pages/Orders';
-import OrderDetails from './pages/Orders/OrderDetails';
-// import AdminRoute from './routes/AdminRoute';
+
+// Layouts
+import AdminLayout from './layouts/AdminLayout';
+import CustomerLayout from './layouts/CustomerLayout';
+import GuestLayout from './layouts/GuestLayout';
+
+// Route guards
+import GuestRoute from './routes/GuestRoute';
+import RoleRoute from './routes/RoleRoute';
+
+// Public pages
+import Login from './pages/Guest/Login';
+import Register from './pages/Guest/Register';
+import Home from './pages/Guest/Home';
+import AboutUs from './pages/Guest/AboutUs';
+import ContactUs from './pages/Guest/ContactUs';
+
+// Customer pages
+import ProductPage from './pages/Customer/Product';
+import ProductDetails from './pages/Customer/Product/ProductDetails';
+import Cart from './pages/Customer/Cart';
+import Checkout from './pages/Customer/Checkout';
+import Address from './pages/Customer/Address';
+import Orders from './pages/Customer/Orders';
+import OrderDetails from './pages/Customer/Orders/OrderDetails';
+
+// Admin pages
+import AdminDashboard from './pages/Admin/Dashboard';
 import AdminProducts from './pages/Admin/Products';
 import AdminInventory from './pages/Admin/Inventory';
 import AdminTransactions from './pages/Admin/Transactions';
-import AdminDashboard from './pages/Admin/Dashboard';
-import AdminLayout from './layouts/AdminLayout';
 import AdminOrders from './pages/Admin/Orders';
 import AdminOrderDetails from './pages/Admin/Orders/OrderDetails';
-// import { AuthProvider } from './providers/AuthProvider';
-import CustomerLayout from './layouts/CustomerLayout';
-// import CustomerRoute from './routes/CustomerRoute';
-import GuestRoute from './routes/GuestRoute';
-import RoleRoute from './routes/RoleRoute';
 
 function App() {
     return (
         <Routes>
             <Route element={<GuestRoute />}>
-                <Route path="/register" element={<Register />} />
-                <Route path="/login" element={<Login />} />
+                <Route element={<GuestLayout />}>
+                    <Route path="/home" element={<Home />} />
+                    <Route path="/aboutus" element={<AboutUs />} />
+                    <Route path="/contactus" element={<ContactUs />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                </Route>
             </Route>
 
             <Route element={<RoleRoute allowedRoles={['customer']} />}>
@@ -42,7 +58,7 @@ function App() {
                 </Route>
             </Route>
 
-             <Route element={<RoleRoute allowedRoles={['admin', 'staff']} />}>
+            <Route element={<RoleRoute allowedRoles={['admin', 'staff']} />}>
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="dashboard" element={<AdminDashboard />} />

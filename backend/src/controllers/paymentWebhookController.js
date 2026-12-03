@@ -2,6 +2,8 @@ import { timingSafeEqual } from 'node:crypto';
 
 import {
     findPaymentAttemptByProviderReference,
+    findPaymentAttemptByReferenceId,
+    savePaymentAttemptSessionDetails,
     expirePaymentAttempt,
     completePaymentAttempt,
 } from '../models/paymentModel.js';
@@ -32,6 +34,7 @@ const toMinorUnits = (amount) => {
     }
 
     const [whole, fraction = ''] = value.split('.');
+
     return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
 };
 
@@ -82,6 +85,8 @@ export const handleXenditWebhook = async (req, res) => {
     }
 
     // Validate common Payment Session fields.
+    const webhookAmount = toMinorUnits(data.amount);
+
     if (
         typeof data.payment_session_id !== 'string' ||
         !data.payment_session_id.trim() ||
@@ -90,8 +95,8 @@ export const handleXenditWebhook = async (req, res) => {
         data.session_type !== 'PAY' ||
         data.status !== expectedEvents[event] ||
         data.currency !== 'PHP' ||
-        toMinorUnits(data.amount) === null ||
-        toMinorUnits(data.amount) <= 0n
+        webhookAmount === null ||
+        webhookAmount <= 0n
     ) {
         return res.status(400).json({
             message: 'Invalid Payment Session data.',
@@ -99,11 +104,20 @@ export const handleXenditWebhook = async (req, res) => {
     }
 
     try {
-        // Find the attempt using the Xendit Payment Session ID.
-        const attempt = await findPaymentAttemptByProviderReference('xendit', data.payment_session_id);
+        // First, find the attempt using the Xendit Payment Session ID.
+        let attempt = await findPaymentAttemptByProviderReference('xendit', data.payment_session_id);
 
-        // The session may have been created before its ID was saved.
-        // Return a retryable response rather than losing the notification.
+        let recoveredByReference = false;
+
+        // The session may have been created successfully,
+        // but its details may not have been saved in our database.
+        if (!attempt) {
+            attempt = await findPaymentAttemptByReferenceId('xendit', data.reference_id);
+
+            recoveredByReference = true;
+        }
+
+        // The attempt may not exist yet, so ask Xendit to retry later.
         if (!attempt) {
             console.error(
                 'Xendit webhook received for an unknown Payment Session:',
@@ -124,13 +138,51 @@ export const handleXenditWebhook = async (req, res) => {
             });
         }
 
-        // Verify the webhook amount against our stored attempt.
+        // Prevent a different Xendit session from being associated
+        // with an attempt that already has a stored session ID.
+        if (attempt.provider_reference && attempt.provider_reference !== data.payment_session_id) {
+            console.error('Xendit Payment Session ID mismatch.');
+
+            return res.status(409).json({
+                message: 'Payment Session does not match the stored session.',
+            });
+        }
+
+        // Verify the webhook amount and currency against our stored attempt.
         if (!amountsMatch(data.amount, attempt.amount) || data.currency !== attempt.currency) {
             console.error('Xendit webhook amount or currency mismatch.');
 
             return res.status(400).json({
                 message: 'Payment amount or currency does not match.',
             });
+        }
+
+        // Recover the provider session details if the original
+        // checkout activation failed to save them.
+        if (recoveredByReference) {
+            const checkoutUrl =
+                typeof data.payment_link_url === 'string' && data.payment_link_url.trim()
+                    ? data.payment_link_url
+                    : null;
+
+            const recoveredAttempt = await savePaymentAttemptSessionDetails(
+                attempt.id,
+                data.payment_session_id,
+                checkoutUrl,
+            );
+
+            if (!recoveredAttempt) {
+                console.error('Unable to recover Xendit Payment Session details:', attempt.id);
+
+                return res.status(409).json({
+                    message: 'Payment Session recovery could not be completed.',
+                });
+            }
+
+            // Use the updated attempt for subsequent processing.
+            attempt = recoveredAttempt;
+
+            console.info('Recovered Xendit Payment Session details for attempt:', attempt.id);
         }
 
         // Handle expired checkout sessions.

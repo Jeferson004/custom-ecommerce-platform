@@ -1,0 +1,29 @@
+.footer {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-top: 1px solid #e5e5e5;
+}
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.copy {
+    margin: 0;
+    font-size: 0.875rem;
+}

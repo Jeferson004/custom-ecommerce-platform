@@ -1,0 +1,21 @@
+.serviceCard {
+    display: flex;
+    flex-direction: column;
+    row-gap: 40px;
+}
+
+.headerAndDescription {
+    p {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    p:first-child {
+        font-weight: 700;
+
+    }
+
+    p:last-child {
+        font-weight: 400;
+    }
+}

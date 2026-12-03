@@ -1,0 +1,114 @@
+$colors: (
+    white: #ffffff,
+    black: #000000,
+
+    orange-1: #fbf5e6,
+    orange-2: #f6e7c2,
+    orange-3: #f0d591,
+    orange-4: #e8c15e,
+    orange-5: #e1af2e,
+    orange-6: #db9d00,
+    orange-7: #ba8500,
+    orange-8: #9b6f00,
+    orange-9: #7d5900,
+    orange-10: #634700,
+
+    green-1: #e6f2eb,
+    green-2: #c2dfd0,
+    green-3: #92c5ab,
+    green-4: #60ab84,
+    green-5: #30915e,
+    green-6: #02793b,
+    green-7: #026732,
+    green-8: #01562a,
+    green-9: #014522,
+    green-10: #01361b,
+
+    grey-1: #ededed,
+    grey-2: #d5d5d5,
+    grey-3: #b3b3b3,
+    grey-4: #909090,
+    grey-5: #6f6f6f,
+    grey-6: #4f4f4f,
+    grey-7: #434343,
+    grey-8: #383838,
+    grey-9: #2d2d2d,
+    grey-10: #242424,
+
+    red-1: #f8e9e9,
+    red-2: #eec9c9,
+    red-3: #e09f9f,
+    red-4: #d27272,
+    red-5: #c44747,
+    red-6: #b71f1f,
+    red-7: #9c1a1a,
+    red-8: #821616,
+    red-9: #681212,
+    red-10: #520e0e,
+);
+
+$font-family: 'Montserrat', sans-serif;
+$font-weights: (
+    regular: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+);
+
+$type-scale: (
+    display-2xl: (
+        font-size: 72px,
+        line-height: 90px,
+        letter-spacing: -0.02em,
+    ),
+    display-xl: (
+        font-size: 60px,
+        line-height: 72px,
+        letter-spacing: -0.02em,
+    ),
+    display-lg: (
+        font-size: 48px,
+        line-height: 60px,
+        letter-spacing: -0.02em,
+    ),
+    display-md: (
+        font-size: 36px,
+        line-height: 44px,
+        letter-spacing: -0.02em,
+    ),
+    display-sm: (
+        font-size: 30px,
+        line-height: 38px,
+        letter-spacing: 0,
+    ),
+    display-xs: (
+        font-size: 24px,
+        line-height: 32px,
+        letter-spacing: 0,
+    ),
+    text-xl: (
+        font-size: 20px,
+        line-height: 30px,
+        letter-spacing: 0,
+    ),
+    text-lg: (
+        font-size: 18px,
+        line-height: 28px,
+        letter-spacing: 0,
+    ),
+    text-md: (
+        font-size: 16px,
+        line-height: 24px,
+        letter-spacing: 0,
+    ),
+    text-sm: (
+        font-size: 14px,
+        line-height: 20px,
+        letter-spacing: 0,
+    ),
+    text-xs: (
+        font-size: 12px,
+        line-height: 18px,
+        letter-spacing: 0,
+    ),
+);

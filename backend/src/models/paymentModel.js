@@ -276,6 +276,50 @@ export const markPaymentAttemptCreationFailed = async (attemptId) => {
     return result.rows[0] || null;
 };
 
+// Find an attempt by its provider and locally generated reference ID.
+export const findPaymentAttemptByReferenceId = async (provider, referenceId) => {
+    const result = await pool.query(
+        `SELECT
+            pa.*,
+            p.status AS payment_status,
+            p.order_id,
+            p.amount AS payment_amount,
+            o.status AS order_status,
+            o.total_amount AS order_total_amount
+         FROM payment_attempts pa
+         JOIN payments p ON p.id = pa.payment_id
+         JOIN orders o ON o.id = p.order_id
+         WHERE pa.provider = $1
+           AND pa.reference_id = $2`,
+        [provider, referenceId],
+    );
+
+    return result.rows[0] || null;
+};
+
+// Recover provider session details when checkout activation was not saved.
+export const savePaymentAttemptSessionDetails = async (
+    attemptId,
+    providerReference,
+    checkoutUrl = null,
+) => {
+    const result = await pool.query(
+        `UPDATE payment_attempts
+         SET provider_reference = COALESCE(provider_reference, $1),
+             checkout_url = COALESCE(checkout_url, $2),
+             updated_at = NOW()
+         WHERE id = $3
+           AND (
+               provider_reference IS NULL
+               OR provider_reference = $1
+           )
+         RETURNING *`,
+        [providerReference, checkoutUrl, attemptId],
+    );
+
+    return result.rows[0] || null;
+};
+
 // Find an attempt by its provider and provider-generated session ID.
 export const findPaymentAttemptByProviderReference = async (provider, providerReference) => {
     const result = await pool.query(
