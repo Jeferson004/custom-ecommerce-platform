@@ -32,3 +32,11 @@ export const clearCart = () => {
         method: 'DELETE',
     });
 };
+
+// Merge guest cart items into the authenticated user's cart.
+export const mergeCart = (items) => {
+    return apiRequest('/api/cart/merge', {
+        method: 'POST',
+        body: JSON.stringify({ items }),
+    });
+};

@@ -405,7 +405,7 @@ export const completePaymentAttempt = async ({
     try {
         await client.query('BEGIN');
 
-        // Lock the attempt and its parent payment.
+        // Lock the attempt, parent payment, and associated order.
         const result = await client.query(
             `SELECT
                 pa.id AS attempt_id,
@@ -417,12 +417,16 @@ export const completePaymentAttempt = async ({
                 pa.provider_payment_id,
 
                 p.status AS payment_status,
-                p.transaction_reference
+                p.transaction_reference,
+
+                o.id AS order_id,
+                o.status AS order_status
 
              FROM payment_attempts pa
              JOIN payments p ON p.id = pa.payment_id
+             JOIN orders o ON o.id = p.order_id
              WHERE pa.id = $1
-             FOR UPDATE OF pa, p`,
+             FOR UPDATE OF pa, p, o`,
             [attemptId],
         );
 
@@ -434,7 +438,7 @@ export const completePaymentAttempt = async ({
 
         const attempt = result.rows[0];
 
-        // Verify the provider's transaction against our records.
+        // Verify the provider transaction against our records.
         const amountResult = await client.query(
             `SELECT
                 $1::numeric = $2::numeric AS amount_matches`,
@@ -477,8 +481,16 @@ export const completePaymentAttempt = async ({
             [providerPaymentId, attemptId],
         );
 
-        // The parent payment must only be completed once.
+        // Complete the parent payment if it is still pending.
         if (attempt.payment_status === 'pending') {
+            // A cancelled or otherwise advanced order needs reconciliation.
+            // Do not automatically reopen or change its status.
+            if (attempt.order_status !== 'pending' && attempt.order_status !== 'processing') {
+                await client.query('COMMIT');
+
+                return { result: 'reconciliation_required' };
+            }
+
             await client.query(
                 `UPDATE payments
                  SET status = 'completed',
@@ -489,22 +501,57 @@ export const completePaymentAttempt = async ({
                 [providerPaymentId, attempt.payment_id],
             );
 
+            // Move a pending order into processing.
+            // An order already processing remains unchanged.
+            if (attempt.order_status === 'pending') {
+                await client.query(
+                    `UPDATE orders
+                     SET status = 'processing',
+                         updated_at = NOW()
+                     WHERE id = $1
+                       AND status = 'pending'`,
+                    [attempt.order_id],
+                );
+            }
+
             await client.query('COMMIT');
 
             return { result: 'completed' };
         }
 
-        // A different attempt may already have completed this payment.
+        // Another attempt may already have completed this payment.
         if (
             attempt.payment_status === 'completed' &&
             attempt.transaction_reference === providerPaymentId
         ) {
+            // Repair the order transition if the payment is already
+            // completed but the order is still pending.
+            if (attempt.order_status === 'pending') {
+                await client.query(
+                    `UPDATE orders
+                     SET status = 'processing',
+                         updated_at = NOW()
+                     WHERE id = $1
+                       AND status = 'pending'`,
+                    [attempt.order_id],
+                );
+            } else if (
+                attempt.order_status !== 'processing' &&
+                attempt.order_status !== 'shipped' &&
+                attempt.order_status !== 'delivered'
+            ) {
+                await client.query('COMMIT');
+
+                return { result: 'reconciliation_required' };
+            }
+
             await client.query('COMMIT');
+
             return { result: 'already_completed' };
         }
 
         // A different provider transaction succeeded for this payment.
-        // Preserve the original payment record for manual reconciliation.
+        // Preserve the original parent payment for manual reconciliation.
         await client.query('COMMIT');
 
         return { result: 'reconciliation_required' };

@@ -1,23 +1,11 @@
-import { useLocation, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useToggle } from '../../../hooks/useToggle';
-import styles from './customerHeader.module.scss';
 import LogoutButton from '../../Buttons/LogoutButton';
+import styles from './customerHeader.module.scss';
 
-const navigation = [
-    { label: 'Products', path: '/customer', activePrefix: '/customer/products/' },
-    { label: 'Cart', path: '/customer/cart' },
-    { label: 'Orders', path: '/customer/orders', activePrefix: '/customer/orders/' },
-    { label: 'Address', path: '/customer/address' },
-];
+import { customerNavigation } from '../../../navigation/customerNavigation';
 
-function isItemActive(pathname, { path, activePrefix }) {
-    const current = pathname.replace(/\/$/, '') || '/';
-
-    return current === path || (activePrefix ? pathname.startsWith(activePrefix) : false);
-}
-
-function Header() {
-    const location = useLocation();
+function CustomerHeader() {
     const { isOpen, toggle, close } = useToggle();
 
     return (
@@ -40,20 +28,19 @@ function Header() {
                         id="customer-navigation"
                         className={`${styles.navigation} ${isOpen ? styles.sidebarOpen : ''}`}>
                         <ul className={styles.list}>
-                            {navigation.map((item) => {
-                                const isActive = isItemActive(location.pathname, item);
-
-                                return (
-                                    <li key={item.path}>
-                                        <NavLink
-                                            to={item.path}
-                                            onClick={close}
-                                            className={isActive ? styles.activeLink : styles.links}>
-                                            {item.label}
-                                        </NavLink>
-                                    </li>
-                                );
-                            })}
+                            {customerNavigation.map((item) => (
+                                <li key={item.path}>
+                                    <NavLink
+                                        to={item.path}
+                                        end={!item.activePrefix}
+                                        onClick={close}
+                                        className={({ isActive }) =>
+                                            isActive ? styles.activeLink : styles.links
+                                        }>
+                                        {item.label}
+                                    </NavLink>
+                                </li>
+                            ))}
                         </ul>
 
                         <ul className={styles.list}>
@@ -68,4 +55,4 @@ function Header() {
     );
 }
 
-export default Header;
+export default CustomerHeader;

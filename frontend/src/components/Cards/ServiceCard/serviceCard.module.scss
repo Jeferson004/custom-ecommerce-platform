@@ -1,21 +1,37 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
 .serviceCard {
     display: flex;
-    flex-direction: column;
-    row-gap: 40px;
+    row-gap: 32px;
+    column-gap: 16px;
 }
 
 .headerAndDescription {
-    p {
-        font-size: 18px;
-        line-height: 28px;
-    }
-
     p:first-child {
-        font-weight: 700;
-
+        @include mix.typography(text-md, bold);
+        color: map.get(clr.$colors, grey-10);
     }
 
     p:last-child {
-        font-weight: 400;
+        @include mix.typography(text-md, medium);
+        color: map.get(clr.$colors, grey-6);
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .serviceCard {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .icon {
+        grid-row: 1;
+    }
+
+    .headerAndDescription {
+        grid-row: 2;
     }
 }

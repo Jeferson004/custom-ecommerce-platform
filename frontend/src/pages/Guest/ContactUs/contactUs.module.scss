@@ -1,0 +1,47 @@
+@use '../../../styles/mixins' as mix;
+
+.sections {
+    @include mix.customer-section;
+}
+
+.contactus {
+    margin-top: 74px;
+    max-width: 592px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 40px;
+}
+
+.headerAndDescription {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 592px;
+    text-align: center;
+
+    h1 {
+        font-size: 72px;
+        font-weight: 700;
+        line-height: 90px;
+    }
+
+    p {
+        font-size: 20px;
+        font-weight: 400;
+        line-height: 30px;
+    }
+}
+
+.contactDetails {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    a,
+    p {
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 30px;
+    }
+}

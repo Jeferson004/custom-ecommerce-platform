@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../../../../api/products';
-import { addCartItem } from '../../../../api/cart';
 import ProductCard from '../../../../components/Cards/ProductCard';
 import styles from './productDetails.module.scss';
 import PageLoader from '../../../../components/PageLoader';
 import useInventory from '../../../../hooks/useInventory';
 import useProducts from '../../../../hooks/useProducts';
+import { useCart } from '../../../../hooks/useCart';
 
 function ProductDetails() {
+    const { addToCart } = useCart();
     const { id } = useParams();
 
     // Shared data hooks
@@ -85,7 +86,7 @@ function ProductDetails() {
         setCartError('');
 
         try {
-            await addCartItem(product.id, 1);
+            await addToCart(product, 1);
             setCartMessage('Product added to cart.');
         } catch (error) {
             setCartError(error.message || 'Unable to add product to cart.');

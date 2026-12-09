@@ -1,7 +1,9 @@
 import { supabase } from '../configs/supabase';
 
 const API_URL = import.meta.env.VITE_API_URL;
-
+// console.log('Frontend origin:', window.location.origin);
+// console.log('Backend API URL:', API_URL);
+// console.log('Full request URL:', `${API_URL}/api/products`);
 export const apiRequest = async (path, options = {}) => {
     // Get the current authenticated session.
     const {
@@ -13,9 +15,10 @@ export const apiRequest = async (path, options = {}) => {
         throw new Error('Unable to retrieve the current session.');
     }
 
-    const headers = {
-        ...options.headers,
-    };
+const headers = {
+    ...options.headers,
+    'ngrok-skip-browser-warning': 'true',
+};
 
     // Set JSON content type when sending a body.
     if (options.body !== undefined && !headers['Content-Type']) {

@@ -1,0 +1,27 @@
+@use 'sass:map';
+@use './variables/typography.scss' as type;
+
+@mixin typography($size, $weight: regular) {
+    $type: map.get(type.$type-scale, $size);
+    $font-weight: map.get(type.$font-weights, $weight);
+
+    @if $type == null {
+        @error "Unknown typography size: #{$size}";
+    }
+
+    @if $font-weight == null {
+        @error "Unknown font weight: #{$weight}";
+    }
+
+    font-family: type.$font-family;
+    font-size: map.get($type, font-size);
+    line-height: map.get($type, line-height);
+    letter-spacing: map.get($type, letter-spacing);
+    font-weight: $font-weight;
+}
+
+@mixin customer-section {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-block: 144px;
+}

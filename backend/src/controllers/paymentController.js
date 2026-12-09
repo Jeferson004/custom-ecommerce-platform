@@ -7,6 +7,8 @@ import {
 } from '../models/paymentModel.js';
 
 // POST /api/payments
+
+// POST /api/payments
 export const createPayment = async (req, res) => {
     const profileId = req.user.id;
     const { order_id, payment_method } = req.body;
@@ -26,10 +28,12 @@ export const createPayment = async (req, res) => {
     try {
         const payment = await createPaymentCheckout(profileId, order_id, payment_method.trim());
 
+        const { components_sdk_key, ...paymentDetails } = payment;
+
         return res.status(201).json({
-            message: 'Payment checkout created successfully.',
-            payment,
-            checkout_url: payment.checkout_url,
+            message: 'Payment session created successfully.',
+            payment: paymentDetails,
+            components_sdk_key,
         });
     } catch (error) {
         console.error('Create payment checkout error:', error);
@@ -49,6 +53,7 @@ export const createPayment = async (req, res) => {
         if (error.statusCode === 409 || error.code === '23505') {
             return res.status(409).json({
                 message: error.message,
+                code: error.code,
             });
         }
 

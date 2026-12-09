@@ -23,15 +23,15 @@ const getSessionExpiration = () => {
 };
 
 // POST /sessions
-export const createPaymentSession = async ({
-    referenceId,
-    amount,
-    description,
-    successReturnUrl,
-    cancelReturnUrl,
-}) => {
+export const createPaymentSession = async ({ referenceId, amount, description }) => {
     if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
         throw new Error('A valid payment amount is required.');
+    }
+
+    const frontendUrl = process.env.FRONTEND_URL;
+
+    if (!frontendUrl) {
+        throw new Error('FRONTEND_URL is not configured.');
     }
 
     const expiresAt = getSessionExpiration();
@@ -39,14 +39,15 @@ export const createPaymentSession = async ({
     const payload = {
         reference_id: referenceId,
         session_type: 'PAY',
-        mode: 'PAYMENT_LINK',
+        mode: 'COMPONENTS',
         amount: Number(amount),
         currency: 'PHP',
         country: 'PH',
         description,
         expires_at: expiresAt,
-        ...(successReturnUrl && { success_return_url: successReturnUrl }),
-        ...(cancelReturnUrl && { cancel_return_url: cancelReturnUrl }),
+        components_configuration: {
+            origins: [frontendUrl],
+        },
     };
 
     const response = await fetch(`${XENDIT_API_URL}/sessions`, {
@@ -66,20 +67,56 @@ export const createPaymentSession = async ({
         const error = new Error(data.message || 'Failed to create Xendit payment session.');
 
         error.statusCode = response.status;
-
         throw error;
     }
 
-    if (!data.payment_session_id || !data.payment_link_url) {
-        throw new Error('Invalid Xendit payment session response.');
+    if (!data.payment_session_id || !data.components_sdk_key) {
+        throw new Error('Invalid Xendit Components session response.');
     }
 
     return {
         paymentSessionId: data.payment_session_id,
-        checkoutUrl: data.payment_link_url,
+        componentsSdkKey: data.components_sdk_key,
         referenceId: data.reference_id,
         status: data.status,
         expiresAt: data.expires_at || expiresAt,
+    };
+};
+
+// GET /sessions/:sessionId
+export const retrievePaymentSession = async (sessionId) => {
+    if (!sessionId || typeof sessionId !== 'string') {
+        throw new Error('A valid Xendit Payment Session ID is required.');
+    }
+
+    const response = await fetch(`${XENDIT_API_URL}/sessions/${encodeURIComponent(sessionId)}`, {
+        method: 'GET',
+        headers: {
+            Authorization: getAuthorizationHeader(),
+        },
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        console.error('Xendit session retrieval error:', data);
+
+        const error = new Error(data.message || 'Failed to retrieve Xendit payment session.');
+
+        error.statusCode = response.status;
+        throw error;
+    }
+
+    if (!data.payment_session_id || !data.components_sdk_key) {
+        throw new Error('Invalid Xendit Components session response.');
+    }
+
+    return {
+        paymentSessionId: data.payment_session_id,
+        componentsSdkKey: data.components_sdk_key,
+        referenceId: data.reference_id,
+        status: data.status,
+        expiresAt: data.expires_at,
     };
 };
 
@@ -105,7 +142,6 @@ export const retrievePayment = async (paymentId) => {
         const error = new Error(data.message || 'Failed to retrieve Xendit payment.');
 
         error.statusCode = response.status;
-
         throw error;
     }
 

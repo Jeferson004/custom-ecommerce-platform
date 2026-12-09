@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCart, updateCartItem, removeCartItem, clearCart } from '../../../api/cart';
+
+import { useCart } from '../../../hooks/useCart';
+
 import styles from './cart.module.scss';
 import PageLoader from '../../../components/PageLoader';
 
@@ -18,70 +20,31 @@ function formatPrice(value) {
 }
 
 function Cart() {
-    const [cart, setCart] = useState(null);
-    const [items, setItems] = useState([]);
-    const [total, setTotal] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const {
+        items,
+        cartCount,
+        subtotal,
+        isReady,
+        isSyncing,
+        syncError,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        retrySync,
+    } = useCart();
+
     const [updatingId, setUpdatingId] = useState(null);
     const [clearing, setClearing] = useState(false);
-
-    const loadCart = useCallback(async () => {
-        try {
-            const data = await getCart();
-
-            setCart(data.cart);
-            setItems(Array.isArray(data.items) ? data.items : []);
-            setTotal(Number(data.total) || 0);
-            setError('');
-
-            return true;
-        } catch (error) {
-            setError(error.message || 'Unable to load your cart.');
-            return false;
-        }
-    }, []);
-
-    useEffect(() => {
-        let ignore = false;
-
-        const fetchCart = async () => {
-            try {
-                const data = await getCart();
-
-                if (ignore) return;
-
-                setCart(data.cart);
-                setItems(Array.isArray(data.items) ? data.items : []);
-                setTotal(Number(data.total) || 0);
-                setError('');
-            } catch (error) {
-                if (!ignore) {
-                    setError(error.message || 'Unable to load your cart.');
-                }
-            } finally {
-                if (!ignore) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchCart();
-
-        return () => {
-            ignore = true;
-        };
-    }, []);
+    const [error, setError] = useState('');
 
     const handleQuantityChange = async (item, quantity) => {
-        if (quantity < 1 || updatingId !== null) return;
+        if (quantity < 1 || updatingId !== null || clearing) return;
 
         setUpdatingId(item.product_id);
         setError('');
 
         try {
-            await updateCartItem(item.product_id, quantity);
-            await loadCart();
+            await updateQuantity(item.product_id, quantity);
         } catch (error) {
             setError(error.message || 'Unable to update quantity.');
         } finally {
@@ -90,14 +53,13 @@ function Cart() {
     };
 
     const handleRemove = async (productId) => {
-        if (updatingId !== null) return;
+        if (updatingId !== null || clearing) return;
 
         setUpdatingId(productId);
         setError('');
 
         try {
-            await removeCartItem(productId);
-            await loadCart();
+            await removeFromCart(productId);
         } catch (error) {
             setError(error.message || 'Unable to remove product.');
         } finally {
@@ -106,14 +68,15 @@ function Cart() {
     };
 
     const handleClearCart = async () => {
-        if (clearing || updatingId !== null || items.length === 0) return;
+        if (clearing || updatingId !== null || items.length === 0) {
+            return;
+        }
 
         setClearing(true);
         setError('');
 
         try {
             await clearCart();
-            await loadCart();
         } catch (error) {
             setError(error.message || 'Unable to clear your cart.');
         } finally {
@@ -121,38 +84,26 @@ function Cart() {
         }
     };
 
-    if (loading) {
-        return (
-            // <div className={styles.cartContainer}>
-            //     <p className={styles.message} role="status">
-            //         Loading cart...
-            //     </p>
-            // </div>
-
-            <PageLoader />
-        );
-    }
-
-    if (error && !cart && items.length === 0) {
-        return (
-            <div className={styles.cartContainer}>
-                <h1>Shopping Cart</h1>
-                <p className={styles.error} role="alert">
-                    {error}
-                </p>
-                <button type="button" onClick={loadCart}>
-                    Try again
-                </button>
-            </div>
-        );
+    if (!isReady || isSyncing) {
+        return <PageLoader />;
     }
 
     return (
         <div className={styles.cartContainer}>
             <h1>Shopping Cart</h1>
 
+            {syncError && (
+                <div role="alert" className={styles.error}>
+                    <p>{syncError}</p>
+
+                    <button type="button" onClick={retrySync}>
+                        Retry synchronization
+                    </button>
+                </div>
+            )}
+
             {error && (
-                <p className={styles.error} role="alert">
+                <p role="alert" className={styles.error}>
                     {error}
                 </p>
             )}
@@ -161,26 +112,26 @@ function Cart() {
                 <section className={styles.emptyCart}>
                     <h2>Your cart is empty</h2>
                     <p>Add some products before checking out.</p>
-                    <Link to="/customer">Browse products</Link>
+
+                    <Link to="/products">Browse products</Link>
                 </section>
             ) : (
                 <>
                     <div className={styles.cartItems}>
                         {items.map((item) => {
                             const productId = item.product_id;
-                            const quantity = Number(item.quantity) || 0;
-                            const unitPrice = Number(item.price);
-                            const subtotal = Number(
-                                item.subtotal ??
-                                    (Number.isFinite(unitPrice) ? unitPrice * quantity : NaN),
-                            );
+                            const quantity = Number(item.quantity);
+
+                            const subtotalValue = Number(item.price) * quantity;
 
                             return (
                                 <article className={styles.cartItem} key={productId}>
                                     <div className={styles.itemInfo}>
                                         <h2>{item.name}</h2>
+
                                         <p>Unit price: {formatPrice(item.price)}</p>
-                                        <p>Subtotal: {formatPrice(subtotal)}</p>
+
+                                        <p>Subtotal: {formatPrice(item.subtotal ?? subtotalValue)}</p>
                                     </div>
 
                                     <div className={styles.itemActions}>
@@ -189,7 +140,10 @@ function Cart() {
                                                 type="button"
                                                 aria-label={`Decrease quantity of ${item.name}`}
                                                 disabled={
-                                                    quantity <= 1 || updatingId !== null || clearing
+                                                    quantity <= 1 ||
+                                                    updatingId !== null ||
+                                                    clearing ||
+                                                    Boolean(syncError)
                                                 }
                                                 onClick={() =>
                                                     handleQuantityChange(item, quantity - 1)
@@ -202,7 +156,11 @@ function Cart() {
                                             <button
                                                 type="button"
                                                 aria-label={`Increase quantity of ${item.name}`}
-                                                disabled={updatingId !== null || clearing}
+                                                disabled={
+                                                    updatingId !== null ||
+                                                    clearing ||
+                                                    Boolean(syncError)
+                                                }
                                                 onClick={() =>
                                                     handleQuantityChange(item, quantity + 1)
                                                 }>
@@ -213,7 +171,9 @@ function Cart() {
                                         <button
                                             type="button"
                                             className={styles.removeButton}
-                                            disabled={updatingId !== null || clearing}
+                                            disabled={
+                                                updatingId !== null || clearing || Boolean(syncError)
+                                            }
                                             onClick={() => handleRemove(productId)}>
                                             Remove
                                         </button>
@@ -225,20 +185,34 @@ function Cart() {
 
                     <section className={styles.cartSummary}>
                         <h2>Order Summary</h2>
+
                         <p>
-                            <span>Total</span>
-                            <strong>{formatPrice(total)}</strong>
+                            <span>Items</span>
+                            <strong>{cartCount}</strong>
+                        </p>
+
+                        <p>
+                            <span>Subtotal</span>
+                            <strong>{formatPrice(subtotal)}</strong>
                         </p>
 
                         <button
                             type="button"
                             className={styles.clearButton}
-                            disabled={clearing || updatingId !== null}
+                            disabled={clearing || updatingId !== null || Boolean(syncError)}
                             onClick={handleClearCart}>
                             {clearing ? 'Clearing...' : 'Clear Cart'}
                         </button>
 
-                        <Link to="/customer/checkout" className={styles.checkoutButton}>
+                        <Link
+                            to="/customer/checkout"
+                            className={styles.checkoutButton}
+                            aria-disabled={Boolean(syncError)}
+                            onClick={(event) => {
+                                if (syncError) {
+                                    event.preventDefault();
+                                }
+                            }}>
                             Proceed to Checkout
                         </Link>
                     </section>

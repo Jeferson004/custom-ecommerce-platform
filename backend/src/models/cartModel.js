@@ -226,3 +226,141 @@ export const clearCartByProfileId = async (profileId) => {
         client.release();
     }
 };
+
+// POST /api/cart/merge
+export const mergeGuestCart = async (profileId, items) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        // Aggregate duplicate product IDs and validate input.
+        const quantities = new Map();
+
+        for (const item of items) {
+            const productId = String(item.product_id);
+
+            if (!/^\d+$/.test(productId) || !Number.isSafeInteger(item.quantity) || item.quantity < 1) {
+                const error = new Error('Invalid cart item.');
+                error.statusCode = 400;
+                throw error;
+            }
+
+            const combinedQuantity = (quantities.get(productId) || 0) + item.quantity;
+
+            if (!Number.isSafeInteger(combinedQuantity)) {
+                const error = new Error('Invalid cart quantity.');
+                error.statusCode = 400;
+                throw error;
+            }
+
+            quantities.set(productId, combinedQuantity);
+        }
+
+        // Create or retrieve the customer's cart.
+        const cartResult = await client.query(
+            `INSERT INTO carts (profile_id)
+             VALUES ($1)
+             ON CONFLICT (profile_id)
+             DO UPDATE SET updated_at = NOW()
+             RETURNING id`,
+            [profileId],
+        );
+
+        const cartId = cartResult.rows[0].id;
+
+        // Process products in consistent order to reduce deadlock risk.
+        const sortedItems = [...quantities.entries()].sort(([a], [b]) =>
+            BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0,
+        );
+
+        for (const [productId, quantity] of sortedItems) {
+            // Lock product and inventory while checking availability.
+            const productResult = await client.query(
+                `SELECT
+                    p.id,
+                    p.is_active,
+                    i.quantity AS stock
+                 FROM products p
+                 JOIN inventory i ON i.product_id = p.id
+                 WHERE p.id = $1
+                 FOR UPDATE OF p, i`,
+                [productId],
+            );
+
+            if (productResult.rows.length === 0 || !productResult.rows[0].is_active) {
+                const error = new Error(`Product ${productId} is unavailable.`);
+                error.statusCode = 400;
+                throw error;
+            }
+
+            const stock = Number(productResult.rows[0].stock);
+
+            // Merge guest quantity with the existing database quantity.
+            const itemResult = await client.query(
+                `INSERT INTO cart_items (cart_id, product_id, quantity)
+                 VALUES ($1, $2, $3)
+                 ON CONFLICT (cart_id, product_id)
+                 DO UPDATE SET quantity =
+                    cart_items.quantity + EXCLUDED.quantity
+                 RETURNING quantity`,
+                [cartId, productId, quantity],
+            );
+
+            const finalQuantity = Number(itemResult.rows[0].quantity);
+
+            if (finalQuantity > stock) {
+                const error = new Error(
+                    `Insufficient stock for product ${productId}. Available stock: ${stock}.`,
+                );
+                error.statusCode = 400;
+                throw error;
+            }
+        }
+
+        await client.query(
+            `UPDATE carts
+             SET updated_at = NOW()
+             WHERE id = $1`,
+            [cartId],
+        );
+
+        await client.query('COMMIT');
+
+        // Retrieve the updated cart using the same database connection.
+        const updatedCartResult = await client.query(
+            `SELECT id, profile_id, created_at, updated_at
+             FROM carts
+             WHERE id = $1`,
+            [cartId],
+        );
+
+        const itemsResult = await client.query(
+            `SELECT
+                ci.id,
+                ci.product_id,
+                p.name,
+                p.price,
+                ci.quantity,
+                (p.price * ci.quantity) AS subtotal
+             FROM cart_items ci
+             JOIN products p ON p.id = ci.product_id
+             WHERE ci.cart_id = $1
+             ORDER BY ci.id`,
+            [cartId],
+        );
+
+        const total = itemsResult.rows.reduce((sum, item) => sum + Number(item.subtotal), 0);
+
+        return {
+            cart: updatedCartResult.rows[0],
+            items: itemsResult.rows,
+            total,
+        };
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+};

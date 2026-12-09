@@ -1,9 +1,9 @@
 import styles from './cta.module.scss';
 
-function CtaButton() {
+function CtaButton({ text = 'Cta Button' }) {
     return (
         <button className={styles.ctaButton}>
-            Cta Button
+            {text}
         </button>
     );
 }

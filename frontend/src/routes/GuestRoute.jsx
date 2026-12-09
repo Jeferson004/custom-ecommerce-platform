@@ -6,11 +6,17 @@ import PageLoader from '../components/PageLoader';
 function GuestRoute() {
     const { user, profile, loading } = useAuth();
 
-    if (loading) return <PageLoader />;
+    if (loading) {
+        return <PageLoader />;
+    }
 
-    const home = user && profile ? getHomePath(profile.role) : null;
+    if (user && !profile) {
+        return <PageLoader />;
+    }
 
-    if (home) return <Navigate to={home} replace />;
+    if (user && profile) {
+        return <Navigate to={getHomePath(profile.role) ?? '/products'} replace />;
+    }
 
     return <Outlet />;
 }

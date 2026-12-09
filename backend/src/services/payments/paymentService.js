@@ -6,7 +6,9 @@ import {
     markPaymentAttemptCreationFailed,
 } from '../../models/paymentModel.js';
 
-import { createPaymentSession } from './gateways/xenditGateway.js';
+import { createPaymentSession, retrievePaymentSession } from './gateways/xenditGateway.js';
+
+const PAYMENT_ATTEMPT_STALE_MINUTES = Number(process.env.PAYMENT_ATTEMPT_STALE_MINUTES) || 5;
 
 export const createPaymentCheckout = async (profileId, orderId, paymentMethod) => {
     let payment = await findPaymentByOrderId(orderId, profileId);
@@ -31,6 +33,7 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
 
     if (payment.status !== 'pending') {
         const error = new Error('Only pending payments can create a checkout session.');
+
         error.statusCode = 400;
         throw error;
     }
@@ -38,23 +41,51 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
     // Create or retrieve the current payment attempt.
     const { attempt, isNew } = await createPaymentAttempt(payment.id, 'xendit');
 
-    // Another request may already be creating this attempt.
+    // Check whether an existing creating attempt is stale.
     if (!isNew && attempt.status === 'creating') {
+        const createdAt = new Date(attempt.created_at).getTime();
+        const ageInMinutes = (Date.now() - createdAt) / (1000 * 60);
+
+        if (Number.isFinite(createdAt) && ageInMinutes >= PAYMENT_ATTEMPT_STALE_MINUTES) {
+            const error = new Error(
+                'This payment attempt is stale and requires reconciliation before another checkout can be created.',
+            );
+
+            error.statusCode = 409;
+            error.code = 'PAYMENT_ATTEMPT_REQUIRES_RECONCILIATION';
+
+            throw error;
+        }
+
         const error = new Error('A checkout session is currently being created.');
+
         error.statusCode = 409;
         throw error;
     }
 
-    // Reuse an existing active checkout session.
+    // Reuse an existing active Components session.
     if (!isNew && attempt.status === 'active') {
+        const session = await retrievePaymentSession(attempt.provider_reference);
+
+        if (session.status !== 'ACTIVE') {
+            const error = new Error(
+                'The existing payment session is no longer active. Payment reconciliation is required.',
+            );
+
+            error.statusCode = 409;
+            error.code = 'PAYMENT_SESSION_NOT_ACTIVE';
+
+            throw error;
+        }
+
         return {
             ...payment,
-            checkout_url: attempt.checkout_url,
+            components_sdk_key: session.componentsSdkKey,
             payment_attempt: attempt,
         };
     }
 
-    // Create a new Xendit Payment Session for this attempt.
+    // Create a new Xendit Components session.
     let session;
 
     try {
@@ -65,7 +96,7 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
         });
     } catch (error) {
         // Only mark definite client-side provider rejections as failed.
-        // A network error or server-side error may have an uncertain outcome.
+        // Network errors and server-side errors may have uncertain outcomes.
         if (error.statusCode >= 400 && error.statusCode < 500) {
             try {
                 const failedAttempt = await markPaymentAttemptCreationFailed(attempt.id);
@@ -84,11 +115,12 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
         throw error;
     }
 
-    // Save the Xendit session details against the attempt.
+    // Save the Xendit session ID against the attempt.
+    // Components mode does not require a hosted checkout URL.
     const updatedAttempt = await activatePaymentAttempt(
         attempt.id,
         session.paymentSessionId,
-        session.checkoutUrl,
+        null,
         session.expiresAt,
     );
 
@@ -100,7 +132,7 @@ export const createPaymentCheckout = async (profileId, orderId, paymentMethod) =
 
     return {
         ...payment,
-        checkout_url: updatedAttempt.checkout_url,
+        components_sdk_key: session.componentsSdkKey,
         payment_attempt: updatedAttempt,
     };
 };

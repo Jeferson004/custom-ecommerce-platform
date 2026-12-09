@@ -1,12 +1,32 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../configs/supabase';
 import { useAuth } from '../../../hooks/useAuth';
 import { validateLogin } from '../../../utils/validateLogin';
+import { getHomePath } from '../../../utils/roles';
 import styles from './login.module.scss';
 
+function getRedirectPath(from) {
+    if (!from) return null;
+
+    const pathname = typeof from === 'string' ? from : from.pathname;
+
+    // Only allow internal application paths.
+    if (typeof pathname !== 'string' || !pathname.startsWith('/') || pathname.startsWith('//')) {
+        return null;
+    }
+
+    const search = typeof from === 'object' ? from.search || '' : '';
+    const hash = typeof from === 'object' ? from.hash || '' : '';
+
+    return `${pathname}${search}${hash}`;
+}
+
 function Login() {
-    const { authError } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const { authError, profile } = useAuth();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -14,6 +34,9 @@ function Login() {
     const [loading, setLoading] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
     const [error, setError] = useState('');
+
+    const destination =
+        getRedirectPath(location.state?.from) || getHomePath(profile?.role) || '/products';
 
     const clearFieldError = (field) => {
         setFieldErrors((prev) => ({
@@ -29,7 +52,6 @@ function Login() {
 
         if (loading) return;
 
-        // VALIDATE LOGIN FIELDS
         const errors = validateLogin({
             email,
             password,
@@ -53,6 +75,10 @@ function Login() {
                 setError('Invalid email or password.');
                 return;
             }
+
+            // AuthProvider handles the authentication state update.
+            // RoleRoute will wait for the user profile if it is still loading.
+            navigate(destination, { replace: true });
         } catch (caughtError) {
             setError(caughtError.message || 'Unable to log in.');
         } finally {
@@ -72,6 +98,7 @@ function Login() {
             <form onSubmit={handleSubmit} noValidate>
                 <div className={styles.labelAndInput}>
                     <label htmlFor="email">Email</label>
+
                     <input
                         id="email"
                         type="email"
@@ -95,6 +122,7 @@ function Login() {
 
                 <div className={styles.labelAndInput}>
                     <label htmlFor="password">Password</label>
+
                     <input
                         id="password"
                         type="password"
@@ -128,7 +156,10 @@ function Login() {
                     </button>
 
                     <p>
-                        Don't have an account? <Link to="/register">Register</Link>
+                        Don't have an account?{' '}
+                        <Link to="/register" state={location.state}>
+                            Register
+                        </Link>
                     </p>
                 </div>
             </form>

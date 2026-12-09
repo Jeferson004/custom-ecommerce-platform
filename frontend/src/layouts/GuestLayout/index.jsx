@@ -7,6 +7,7 @@ function GuestLayout() {
     return (
         <div className={styles.layout}>
             <GuestHeader />
+            
             <main className={styles.main}>
                 <Outlet />
             </main>

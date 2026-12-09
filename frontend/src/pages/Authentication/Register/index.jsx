@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../configs/supabase';
 import { validateRegister } from '../../../utils/validateRegister';
 import styles from './register.module.scss';
@@ -8,6 +8,14 @@ const EMAIL_EXISTS_MESSAGE = 'This email is already registered. Log in instead.'
 const RESEND_COOLDOWN = 60;
 
 function Register() {
+    const location = useLocation();
+
+    const redirectTo = location.state?.from;
+
+    const destination = redirectTo
+        ? `${redirectTo.pathname}${redirectTo.search || ''}${redirectTo.hash || ''}`
+        : '/';
+
     const navigate = useNavigate();
 
     const [name, setName] = useState('');
@@ -142,10 +150,9 @@ function Register() {
 
             // Email confirmation is disabled.
             if (data.session) {
-                navigate('/');
+                navigate(destination, { replace: true });
                 return;
             }
-
             // Email confirmation is enabled.
             setVerificationPending(true);
             setCooldown(RESEND_COOLDOWN);
@@ -297,7 +304,10 @@ function Register() {
                     {message && <p role="status">{message}</p>}
 
                     <p>
-                        Already have an account? <Link to="/login">Log in</Link>
+                        Already have an account?{' '}
+                        <Link to="/login" state={location.state}>
+                            Log in
+                        </Link>
                     </p>
                 </div>
             </form>

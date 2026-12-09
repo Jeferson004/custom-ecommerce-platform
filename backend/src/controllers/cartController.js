@@ -4,6 +4,7 @@ import {
     updateCartItemQuantity,
     removeItemFromCart,
     clearCartByProfileId,
+    mergeGuestCart as mergeGuestCartModel,
 } from '../models/cartModel.js';
 
 // GET /api/cart
@@ -129,6 +130,46 @@ export const clearCart = async (req, res) => {
 
         return res.status(500).json({
             message: 'Failed to clear cart.',
+        });
+    }
+};
+
+// POST /api/cart/merge
+export const mergeCart = async (req, res) => {
+    const { items } = req.body;
+
+    if (!Array.isArray(items)) {
+        return res.status(400).json({
+            message: 'Cart items must be an array.',
+        });
+    }
+
+    if (items.length > 100) {
+        return res.status(400).json({
+            message: 'Cart contains too many items.',
+        });
+    }
+
+    try {
+        const profileId = req.user.id;
+
+        const cartData = await mergeGuestCartModel(profileId, items);
+
+        return res.status(200).json({
+            message: 'Cart synchronized successfully.',
+            ...cartData,
+        });
+    } catch (error) {
+        console.error('Merge cart error:', error);
+
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({
+                message: error.message,
+            });
+        }
+
+        return res.status(500).json({
+            message: 'Failed to synchronize cart.',
         });
     }
 };

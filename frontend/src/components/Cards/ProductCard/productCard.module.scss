@@ -1,9 +1,11 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+
 .productCard {
     display: flex;
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
-    background: #fff;
     text-decoration: none;
     color: black;
 
@@ -30,14 +32,12 @@
     flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    row-gap: 4px;
     margin-top: 20px;
 }
 
 .name {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 28px;
+    @include mix.typography(text-md, bold);
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -48,9 +48,7 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 28px;
+    @include mix.typography(text-md, medium);
 }
 
 .stockError {
