@@ -8,6 +8,10 @@
 
 .item {
     border-bottom: 1px solid #d4d0d0;
+
+    &:first-child {
+        border-top: 1px solid #d4d0d0;
+    }
 }
 
 .heading {
@@ -88,7 +92,7 @@
         padding: 0 0 20px;
         max-width: 700px;
         color: #5a5252;
-        @include mix.typography(text-md, medium);
+        @include mix.typography(text-sm, regular);
     }
 }
 

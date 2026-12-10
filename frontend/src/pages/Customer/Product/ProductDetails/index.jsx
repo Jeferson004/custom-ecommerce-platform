@@ -141,9 +141,6 @@ function ProductDetails() {
 
     return (
         <div className={styles.productsContainer}>
-            <Link to="/customer" className={styles.backLink}>
-                ← Back to products
-            </Link>
 
             {/* Product Preview Section */}
             <section className={styles.productPreviewSection}>
@@ -167,7 +164,7 @@ function ProductDetails() {
                         {product.description || 'No description available.'}
                     </p>
 
-                    <p>
+                    <p className={styles.stock}>
                         {loadingInventory
                             ? 'Checking stock...'
                             : inventoryError
@@ -176,6 +173,9 @@ function ProductDetails() {
                     </p>
 
                     <button
+                        className={
+                            isOutOfStock ? styles.addToCartDisabledButton : styles.addToCartButton
+                        }
                         type="button"
                         onClick={handleAddToCart}
                         disabled={

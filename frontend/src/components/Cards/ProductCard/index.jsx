@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import styles from './productCard.module.scss';
 
-function ProductCard({ product, stockQuantity, showStock = true }) {
+function ProductCard({ product }) {
     const price = Number(product.price);
 
     const formattedPrice =
@@ -11,11 +11,6 @@ function ProductCard({ product, stockQuantity, showStock = true }) {
                   maximumFractionDigits: 2,
               })
             : null;
-
-    const availableStock = stockQuantity == null ? null : Number(stockQuantity);
-
-    const isOutOfStock =
-        availableStock !== null && Number.isFinite(availableStock) && availableStock < 1;
 
     const isUnavailable = product.is_active === false;
 
@@ -42,12 +37,6 @@ function ProductCard({ product, stockQuantity, showStock = true }) {
                     ) : (
                         <span className={styles.stockError} role="status">
                             Price unavailable
-                        </span>
-                    )}
-
-                    {showStock && isOutOfStock && (
-                        <span className={styles.stockError} role="status">
-                            Out of stock
                         </span>
                     )}
 

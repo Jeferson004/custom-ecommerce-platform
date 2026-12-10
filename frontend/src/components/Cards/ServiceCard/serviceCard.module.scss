@@ -4,27 +4,27 @@
 
 .serviceCard {
     display: flex;
-    row-gap: 32px;
-    column-gap: 16px;
+    row-gap: 24px;
+    column-gap: 20px;
+    width: 100%;
 }
 
 .headerAndDescription {
     p:first-child {
         @include mix.typography(text-md, bold);
         color: map.get(clr.$colors, grey-10);
+        margin-bottom: 4px;
     }
 
     p:last-child {
-        @include mix.typography(text-md, medium);
-        color: map.get(clr.$colors, grey-6);
+        @include mix.typography(text-sm, regular);
+        color: map.get(clr.$colors, grey-5);
     }
 }
 
 @media screen and (min-width: 768px) {
     .serviceCard {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        flex-direction: column;
     }
 
     .icon {

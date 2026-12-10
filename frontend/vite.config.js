@@ -6,6 +6,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
     server: {
-        allowedHosts: ['d22c-2405-8d40-4871-7fc1-e864-772-1fa1-ff56.ngrok-free.app'],
+        allowedHosts: ['8401-2405-8d40-4871-7fc1-d20-f1f1-1577-15d.ngrok-free.app'],
     },
 });

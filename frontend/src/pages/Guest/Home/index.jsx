@@ -7,6 +7,11 @@ import useProducts from '../../../hooks/useProducts';
 import ServiceCard from '../../../components/Cards/ServiceCard';
 import Accordion from '../../../components/Accordion';
 
+import HeadphoneIcon from '../../../assets/headphones.svg';
+import MonitorIcon from '../../../assets/monitor.svg';
+import HomeIcon from '../../../assets/home.svg';
+import BackpackIcon from '../../../assets/backpack.svg';
+
 const faqs = [
     {
         id: 'dimensions',
@@ -49,12 +54,11 @@ function Home() {
                         Shop electronics, furniture, and everyday essentials for home, work, and
                         wherever life takes you.
                     </p>
-                </div>
-
-                <div className={styles.heroButton}>
-                    <Button variant="primary" as={Link} to="/products">
-                        Shop the collection
-                    </Button>
+                    <div className={styles.heroButton}>
+                        <Button variant="primary" as={Link} to="/products">
+                            Shop the collection
+                        </Button>
+                    </div>
                 </div>
             </section>
 
@@ -69,31 +73,31 @@ function Home() {
                     </p>
                 </div>
 
-                <div className={styles.cardsContainer}>
+                <div className={styles.serviceCardsContainer}>
                     <ServiceCard
-                        icon="/assets/icons/service1.svg"
-                        iconAlt="Electronics"
+                        icon={HeadphoneIcon}
+                        iconAlt="headphones"
                         title="Electronics"
                         description="Audio, chargers, and more."
                     />
 
                     <ServiceCard
-                        icon="/assets/icons/service1.svg"
-                        iconAlt="Furniture"
+                        icon={MonitorIcon}
+                        iconAlt="monitor"
                         title="Furniture"
                         description="Seating, tables, and desks."
                     />
 
                     <ServiceCard
-                        icon="/assets/icons/service1.svg"
-                        iconAlt="Home and Kitchen"
+                        icon={HomeIcon}
+                        iconAlt="home"
                         title="Home & Kitchen"
                         description="Cookware and lighting."
                     />
 
                     <ServiceCard
-                        icon="/assets/icons/service1.svg"
-                        iconAlt="Everyday Essentials"
+                        icon={BackpackIcon}
+                        iconAlt="backpack"
                         title="Everyday Essentials"
                         description="Bottles and travel bags."
                     />
@@ -130,7 +134,7 @@ function Home() {
                     </div>
                 )}
 
-                <div className={styles.heroButton}>
+                <div className={styles.productsButton}>
                     <Button variant="primary" as={Link} to="/products">
                         View all products
                     </Button>
@@ -151,18 +155,18 @@ function Home() {
             {/* CTA Section */}
             <section className={`${styles.sections} ${styles.cta}`}>
                 <div className={styles.headerAndDescription}>
-                    <h2>Find your next favorite</h2>
+                    <h1>Find your next favorite</h1>
 
                     <p>
                         Upgrade your setup, make a room more comfortable, or pick up something useful
                         for the road.
                     </p>
-                </div>
-
-                <div className={styles.heroButton}>
-                    <Button variant="primary" as={Link} to="/products">
-                        Explore the shop
-                    </Button>
+                    
+                    <div className={styles.heroButton}>
+                        <Button variant="primary" as={Link} to="/products">
+                            Explore the shop
+                        </Button>
+                    </div>
                 </div>
             </section>
         </>

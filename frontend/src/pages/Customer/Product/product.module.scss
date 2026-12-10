@@ -1,31 +1,31 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+
 .productContainer {
-    width: min(1200px, calc(100% - 32px));
-    margin-inline: auto;
-    padding-block: 40px;
-    margin-top: 74px;
+    @include mix.customer-section;
 }
 
-.header {
-    margin-bottom: 28px;
-}
+// .header {
+//     margin-bottom: 28px;
+// }
 
-.title {
-    margin: 0 0 8px;
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    line-height: 1.2;
-}
+// .title {
+//     margin: 0 0 8px;
+//     font-size: clamp(1.75rem, 4vw, 2.5rem);
+//     line-height: 1.2;
+// }
 
-.subtitle {
-    margin: 0;
-    color: #666;
-    line-height: 1.6;
-}
+// .subtitle {
+//     margin: 0;
+//     color: #666;
+//     line-height: 1.6;
+// }
 
 .productGrid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 40px;
-    column-gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+    column-gap: 4px;
 }
 
 .message {
@@ -57,20 +57,22 @@
     }
 }
 
-@media (max-width: 800px) {
+// Tablet: 768px and above
+@media (min-width: 768px) {
+    .productContainer {
+        padding-block: 40px;
+    }
+
     .productGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        row-gap: 32px;
+        column-gap: 16px;
     }
 }
 
-@media (max-width: 520px) {
-    .productContainer {
-        padding-block: 24px;
-    }
-
+// Desktop: 1024px and above
+@media (min-width: 1024px) {
     .productGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        row-gap: 20px;
-        column-gap: 4px;
+        row-gap: 40px;
     }
 }

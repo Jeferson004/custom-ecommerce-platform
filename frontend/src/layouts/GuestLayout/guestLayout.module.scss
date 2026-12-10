@@ -1,10 +1,7 @@
-.layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+
+@use 'sass:map';
+@use '../../styles/mixins' as mix;
 
 .main {
-    flex: 1;
-    margin-top: 72px; // Adjust this value based on the height of your header    
+    @include mix.customer-main;
 }

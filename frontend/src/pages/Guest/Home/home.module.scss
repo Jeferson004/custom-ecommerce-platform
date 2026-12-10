@@ -4,32 +4,23 @@
 
 .sections {
     @include mix.customer-section;
-    padding-inline: 16px;
-}
-
-// ========== Hero Section ==========
-.hero {
-    margin-top: 74px;
 }
 
 .hero,
 .cta {
-    max-width: 592px;
-
     .headerAndDescription {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
         max-width: 592px;
+        margin-inline: auto;
 
         h1 {
             @include mix.typography(display-2xl, bold);
             color: map.get(clr.$colors, grey-10);
+            margin-bottom: 16px;
         }
 
         p {
-            @include mix.typography(text-xl, medium);
-            color: map.get(clr.$colors, grey-6);
+            @include mix.typography(text-lg, regular);
+            color: map.get(clr.$colors, grey-5);
         }
     }
 }
@@ -41,30 +32,37 @@
     justify-content: flex-end;
 }
 
-// ========== Services Section ==========
 .services,
 .products,
 .faq {
     display: flex;
     flex-direction: column;
-    row-gap: 48px;
+    row-gap: 40px;
 
     .headerAndDescription {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
         max-width: 592px;
 
         h2 {
             @include mix.typography(display-xl, bold);
             color: map.get(clr.$colors, grey-10);
+            margin-bottom: 16px;
         }
 
         p {
-            @include mix.typography(text-lg, medium);
-            color: map.get(clr.$colors, grey-6);
+            @include mix.typography(text-md, regular);
+            color: map.get(clr.$colors, grey-5);
         }
     }
+}
+
+.productsButton {
+    margin-inline: auto;
+}
+
+.serviceCardsContainer {
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px;
 }
 
 .cardsContainer {
@@ -74,8 +72,46 @@
     column-gap: 16px;
 }
 
+@media (min-width: 768px) {
+    .serviceCardsContainer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 40px;
+    }
+
+    .hero,
+    .cta,
+    .services,
+    .products,
+    .faq {
+        row-gap: 40px;
+    }
+
+    .hero,
+    .cta {
+        .headerAndDescription {
+            h1 {
+                margin-bottom: 24px;
+            }
+        }
+    }
+
+    .services,
+    .products,
+    .faq {
+        row-gap: 40px;
+        .headerAndDescription {
+            h2 {
+                margin-bottom: 16px;
+            }
+        }
+    }
+}
+
 @media screen and (min-width: 1024px) {
+    .serviceCardsContainer,
     .cardsContainer {
         grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 16px;
     }
 }

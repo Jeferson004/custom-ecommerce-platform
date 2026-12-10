@@ -5,14 +5,14 @@ import styles from './guestLayout.module.scss';
 
 function GuestLayout() {
     return (
-        <div className={styles.layout}>
+        <>
             <GuestHeader />
             
             <main className={styles.main}>
                 <Outlet />
             </main>
             <GuestFooter />
-        </div>
+        </>
     );
 }
 

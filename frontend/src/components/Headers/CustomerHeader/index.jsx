@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useToggle } from '../../../hooks/useToggle';
 import LogoutButton from '../../Buttons/LogoutButton';
@@ -7,6 +8,22 @@ import { customerNavigation } from '../../../navigation/customerNavigation';
 
 function CustomerHeader() {
     const { isOpen, toggle, close } = useToggle();
+
+    // Prevent background scrolling while the menu is open
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousBodyOverflow = document.body.style.overflow;
+        const previousHtmlOverflow = document.documentElement.style.overflow;
+
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow;
+            document.documentElement.style.overflow = previousHtmlOverflow;
+        };
+    }, [isOpen]);
 
     return (
         <header className={styles.header}>

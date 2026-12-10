@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useToggle } from '../../../hooks/useToggle';
 import styles from './guestHeader.module.scss';
@@ -19,6 +20,22 @@ function isItemActive(pathname, { path, activePrefix }) {
 function GuestHeader() {
     const location = useLocation();
     const { isOpen, toggle, close } = useToggle();
+
+    // Lock background scrolling while navigation is open
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousBodyOverflow = document.body.style.overflow;
+        const previousHtmlOverflow = document.documentElement.style.overflow;
+
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow;
+            document.documentElement.style.overflow = previousHtmlOverflow;
+        };
+    }, [isOpen]);
 
     return (
         <header className={styles.header}>

@@ -20,8 +20,54 @@
     font-weight: $font-weight;
 }
 
+@mixin customer-main {
+    padding-top: 66px;
+
+    // Tablet
+    @media (min-width: 768px) {
+        padding-top: 168px;
+    }
+
+    // Desktop
+    @media (min-width: 1024px) {
+        // padding-inline: 177px;
+    }
+}
+
 @mixin customer-section {
+    width: 100%;
     max-width: 1440px;
     margin-inline: auto;
-    padding-block: 144px;
+    padding-block: 92px;
+    padding-inline: 16px;
+
+    // Tablet
+    @media (min-width: 768px) {
+        padding-inline: 40px;
+    }
+    
+    // Desktop
+    @media (min-width: 1024px) {
+        padding-block: 144px;
+        padding-inline: 72px;
+    }
+}
+
+@mixin customer-header {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 16px;
+    padding-block: 12px;
+
+    // Tablet
+    @media (min-width: 768px) {
+        padding-inline: 40px;
+        padding-block: 16px;
+    }
+
+    // Desktop
+    @media (min-width: 1024px) {
+        padding-inline: 72px;
+    }
 }

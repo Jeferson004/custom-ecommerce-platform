@@ -1,0 +1,6 @@
+@use 'sass:map';
+@use '../../styles/mixins' as mix;
+
+.main {
+    @include mix.customer-main;
+}

@@ -32,10 +32,10 @@ function ProductPage() {
 
     return (
         <div className={styles.productContainer}>
-            <header className={styles.header}>
+            {/* <header className={styles.header}>
                 <h1 className={styles.title}>Our Products</h1>
                 <p className={styles.subtitle}>Browse our available products.</p>
-            </header>
+            </header> */}
 
             <section>
                 {products.length === 0 ? (

@@ -1,53 +1,82 @@
+@use '../../../styles/mixins' as mix;
+
 .header {
-    width: 100%;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 995;
+    width: 100%;
     border-bottom: 1px solid lightgray;
     background-color: white;
 
     .navbar {
-        width: min(1200px, calc(100% - 32px));
-        margin-inline: auto;
-        padding: 16px;
+        @include mix.customer-header;
     }
 }
 
 .container {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
 }
 
 .navigation {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
     width: 100%;
+    padding: 16px;
+    background-color: white;
+    border-top: 1px solid lightgray;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+}
+
+.sidebarOpen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    height: calc(100dvh - 74px);
+    max-height: calc(100dvh - 74px);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .list {
     display: flex;
-    align-items: center;
-    gap: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
     list-style: none;
     margin: 0;
     padding: 0;
 
     li {
+        width: 100%;
+
         .links,
         .activeLink,
         button {
             display: block;
-            text-decoration: none;
-            color: black;
-            padding: 12px 8px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 16px;
             border: none;
-            background-color: transparent;
             border-radius: 6px;
+            background-color: transparent;
+            color: black;
+            text-decoration: none;
+            text-align: left;
             cursor: pointer;
-            font-size: 14px;
+            @include mix.typography(text-sm, medium);
 
             &:hover {
                 background-color: lightgray;
@@ -56,7 +85,7 @@
 
         .activeLink {
             background-color: black;
-            color: #ffffff;
+            color: #fff;
             font-weight: 600;
         }
     }
@@ -70,10 +99,10 @@
 
 // Hamburger button
 .menuToggle {
-    display: none;
-    flex-direction: column;
+    display: flex;
+    position: relative;
+    align-items: center;
     justify-content: center;
-    gap: 2px;
     width: 42px;
     height: 42px;
     padding: 8px;
@@ -83,24 +112,35 @@
     cursor: pointer;
 
     span {
-        display: block;
+        position: absolute;
         width: 24px;
         height: 2px;
         background-color: black;
         border-radius: 2px;
         transition:
-            transform 0.2s ease,
+            transform 0.25s ease,
             opacity 0.2s ease;
+
+        &:nth-child(1) {
+            transform: translateY(-7px);
+        }
+
+        &:nth-child(2) {
+            transform: translateY(0);
+        }
+
+        &:nth-child(3) {
+            transform: translateY(7px);
+        }
     }
 
     &:hover {
         background-color: lightgray;
     }
 
-    // X state
     &.menuToggleOpen {
         span:nth-child(1) {
-            transform: translateY(7px) rotate(45deg);
+            transform: rotate(45deg);
         }
 
         span:nth-child(2) {
@@ -108,57 +148,65 @@
         }
 
         span:nth-child(3) {
-            transform: translateY(-7px) rotate(-45deg);
+            transform: rotate(-45deg);
         }
     }
 }
 
-// Mobile responsive
-@media (max-width: 768px) {
+// Tablet: 768px and above
+@media (min-width: 768px) {
     .container {
-        justify-content: flex-end;
+        justify-content: space-between;
     }
 
     .menuToggle {
-        display: flex;
+        display: none;
     }
 
     .navigation {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
+        display: flex;
+        position: static;
+        justify-content: space-between;
+        align-items: center;
         width: 100%;
-        padding: 16px;
-        background-color: white;
-        border-top: 1px solid lightgray;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-        box-sizing: border-box;
+        height: auto;
+        max-height: none;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        box-shadow: none;
+        overflow: visible;
     }
 
     .sidebarOpen {
         display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
+        flex-direction: row;
+        align-items: center;
+        gap: 0;
     }
 
     .list {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        width: auto;
 
         li {
-            width: 100%;
+            width: auto;
 
             .links,
             .activeLink,
             button {
-                width: 100%;
-                box-sizing: border-box;
-                text-align: left;
+                width: auto;
+                text-align: center;
             }
         }
+    }
+}
+
+// Desktop: 1024px and above
+@media (min-width: 1024px) {
+    .list {
+        gap: 20px;
     }
 }

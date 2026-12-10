@@ -1,0 +1,24 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid map.get(clr.$colors, grey-1);
+    border-radius: 4px;
+    @include mix.typography(text-sm, medium);
+    color: map.get(clr.$colors, grey-8);
+    cursor: pointer;
+    background-color: map.get(clr.$colors, grey-1);
+    margin-bottom: 40px;
+    margin-top: 96px;
+}
+
+@media (min-width: 768px) {
+    .backButton {
+        margin-bottom: 48px;
+    }
+}

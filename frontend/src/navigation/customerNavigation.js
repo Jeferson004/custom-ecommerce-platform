@@ -9,10 +9,6 @@ export const customerNavigation = [
         path: '/cart',
     },
     {
-        label: 'Checkout',
-        path: '/customer/checkout',
-    },
-    {
         label: 'Orders',
         path: '/customer/orders',
         activePrefix: '/customer/orders/',

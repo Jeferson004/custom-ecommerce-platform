@@ -1,6 +1,6 @@
 @use 'sass:map';
 
-$font-family: 'Montserrat', sans-serif;
+$font-family: 'Poppins', sans-serif;
 $font-weights: (
     regular: 400,
     medium: 500,
@@ -15,13 +15,13 @@ $type-scale: (
         letter-spacing: -0.02em,
     ),
     display-xl: (
-        font-size: clamp(3rem, 2.7857rem + 1.0714vw, 3.75rem),
-        line-height: clamp(3.75rem, 3.5357rem + 1.0714vw, 4.5rem),
+        font-size: clamp(2.25rem, 1.8214rem + 2.1429vw, 3.75rem),
+        line-height: clamp(2.75rem, 2.25rem + 2.5vw, 4.5rem),
         letter-spacing: -0.02em,
     ),
     display-lg: (
-        font-size: 48px,
-        line-height: 60px,
+        font-size: clamp(1rem, 0.9643rem + 0.1786vw, 1.125rem),
+        line-height: clamp(1.5rem, 1.4286rem + 0.3571vw, 1.75rem),
         letter-spacing: -0.02em,
     ),
     display-md: (
