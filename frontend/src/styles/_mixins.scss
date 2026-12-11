@@ -21,11 +21,11 @@
 }
 
 @mixin customer-main {
-    padding-top: 66px;
+    margin-top: 66px;
 
     // Tablet
     @media (min-width: 768px) {
-        padding-top: 168px;
+        margin-top: 68px;
     }
 
     // Desktop
@@ -43,12 +43,12 @@
 
     // Tablet
     @media (min-width: 768px) {
+        padding-block: 144px;
         padding-inline: 40px;
     }
-    
+
     // Desktop
     @media (min-width: 1024px) {
-        padding-block: 144px;
         padding-inline: 72px;
     }
 }

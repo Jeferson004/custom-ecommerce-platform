@@ -6,11 +6,14 @@ import { useCart } from '../../../hooks/useCart';
 import styles from './cart.module.scss';
 import PageLoader from '../../../components/PageLoader';
 
+import PlusIcon from '../../../assets/plus.svg';
+import MinusIcon from '../../../assets/minus.svg';
+
 function formatPrice(value) {
     const price = Number(value);
 
     if (!Number.isFinite(price)) {
-        return 'Price unavailable';
+        // retur{PlusIconMinusIcon}'Price unavailable';
     }
 
     return `₱${price.toLocaleString('en-PH', {
@@ -89,8 +92,8 @@ function Cart() {
     }
 
     return (
-        <div className={styles.cartContainer}>
-            <h1>Shopping Cart</h1>
+        <section className={styles.cartSection}>
+            <h2>Cart</h2>
 
             {syncError && (
                 <div role="alert" className={styles.error}>
@@ -127,10 +130,8 @@ function Cart() {
                             return (
                                 <article className={styles.cartItem} key={productId}>
                                     <div className={styles.itemInfo}>
-                                        <h2>{item.name}</h2>
-
+                                        <p>{item.name}</p>
                                         <p>Unit price: {formatPrice(item.price)}</p>
-
                                         <p>Subtotal: {formatPrice(item.subtotal ?? subtotalValue)}</p>
                                     </div>
 
@@ -148,7 +149,7 @@ function Cart() {
                                                 onClick={() =>
                                                     handleQuantityChange(item, quantity - 1)
                                                 }>
-                                                −
+                                                <img src={MinusIcon} alt="Add" />
                                             </button>
 
                                             <span aria-live="polite">{quantity}</span>
@@ -164,7 +165,7 @@ function Cart() {
                                                 onClick={() =>
                                                     handleQuantityChange(item, quantity + 1)
                                                 }>
-                                                +
+                                                <img src={PlusIcon} alt="Subtract" />
                                             </button>
                                         </div>
 
@@ -182,28 +183,19 @@ function Cart() {
                             );
                         })}
                     </div>
-
-                    <section className={styles.cartSummary}>
-                        <h2>Order Summary</h2>
-
+                    <div className={styles.cartSummary}>
                         <p>
-                            <span>Items</span>
+                            <span>Items:</span>
                             <strong>{cartCount}</strong>
                         </p>
 
                         <p>
-                            <span>Subtotal</span>
+                            <span>Subtotal:</span>
                             <strong>{formatPrice(subtotal)}</strong>
                         </p>
+                    </div>
 
-                        <button
-                            type="button"
-                            className={styles.clearButton}
-                            disabled={clearing || updatingId !== null || Boolean(syncError)}
-                            onClick={handleClearCart}>
-                            {clearing ? 'Clearing...' : 'Clear Cart'}
-                        </button>
-
+                    <div className={styles.checkoutAndClearButtons}>
                         <Link
                             to="/customer/checkout"
                             className={styles.checkoutButton}
@@ -213,12 +205,21 @@ function Cart() {
                                     event.preventDefault();
                                 }
                             }}>
-                            Proceed to Checkout
+                            Checkout
                         </Link>
-                    </section>
+                        
+                        <button
+                            type="button"
+                            className={styles.clearButton}
+                            disabled={clearing || updatingId !== null || Boolean(syncError)}
+                            onClick={handleClearCart}>
+                            {clearing ? 'Clearing...' : 'Clear Cart'}
+                        </button>
+
+                    </div>
                 </>
             )}
-        </div>
+        </section>
     );
 }
 
