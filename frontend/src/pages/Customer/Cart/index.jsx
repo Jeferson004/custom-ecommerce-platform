@@ -113,8 +113,7 @@ function Cart() {
 
             {items.length === 0 ? (
                 <section className={styles.emptyCart}>
-                    <h2>Your cart is empty</h2>
-                    <p>Add some products before checking out.</p>
+                    <p>Your cart is empty</p>
 
                     <Link to="/products">Browse products</Link>
                 </section>
@@ -207,7 +206,7 @@ function Cart() {
                             }}>
                             Checkout
                         </Link>
-                        
+
                         <button
                             type="button"
                             className={styles.clearButton}
@@ -215,7 +214,6 @@ function Cart() {
                             onClick={handleClearCart}>
                             {clearing ? 'Clearing...' : 'Clear Cart'}
                         </button>
-
                     </div>
                 </>
             )}

@@ -1,4 +1,7 @@
 import {
+    addProductImage,
+    setPrimaryProductImage,
+    deleteProductImage,
     findAllProducts,
     findProductById as findProductByIdModel,
     findCategoryById,
@@ -210,6 +213,135 @@ export const deleteProduct = async (req, res) => {
 
         return res.status(500).json({
             message: 'Failed to delete product.',
+        });
+    }
+};
+
+export const addProductImageController = async (req, res) => {
+    try {
+        const { image_url, storage_path, alt_text, sort_order, is_primary } = req.body;
+        const productId = Number(req.params.id);
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            return res.status(400).json({ message: 'Invalid product ID.' });
+        }
+
+        if (
+            typeof image_url !== 'string' ||
+            !image_url.startsWith('https://') ||
+            typeof storage_path !== 'string' ||
+            !storage_path.trim()
+        ) {
+            return res.status(400).json({
+                message: 'A valid image URL and storage path are required.',
+            });
+        }
+
+        if (sort_order !== undefined && (!Number.isInteger(sort_order) || sort_order < 0)) {
+            return res.status(400).json({
+                message: 'Sort order must be a non-negative integer.',
+            });
+        }
+
+        if (is_primary !== undefined && typeof is_primary !== 'boolean') {
+            return res.status(400).json({
+                message: 'is_primary must be a boolean.',
+            });
+        }
+
+        const image = await addProductImage(productId, {
+            image_url,
+            storage_path: storage_path.trim(),
+            alt_text: typeof alt_text === 'string' ? alt_text.trim() || null : null,
+            sort_order,
+            is_primary,
+        });
+
+        return res.status(201).json({
+            message: 'Product image added successfully.',
+            image,
+        });
+    } catch (error) {
+        console.error('Add product image error:', error);
+
+        if (error.code === '23505') {
+            return res.status(409).json({
+                message: 'This image is already registered.',
+            });
+        }
+
+        if (error.message === 'Product not found.') {
+            return res.status(404).json({ message: error.message });
+        }
+
+        return res.status(500).json({
+            message: 'Unable to add product image.',
+        });
+    }
+};
+
+export const setPrimaryProductImageController = async (req, res) => {
+    try {
+        const productId = Number(req.params.id);
+        const imageId = Number(req.params.imageId);
+
+        if (
+            !Number.isInteger(productId) ||
+            productId <= 0 ||
+            !Number.isInteger(imageId) ||
+            imageId <= 0
+        ) {
+            return res.status(400).json({ message: 'Invalid product or image ID.' });
+        }
+
+        const image = await setPrimaryProductImage(productId, imageId);
+
+        return res.status(200).json({
+            message: 'Primary product image updated.',
+            image,
+        });
+    } catch (error) {
+        console.error('Set primary image error:', error);
+
+        if (error.message === 'Product image not found.') {
+            return res.status(404).json({ message: error.message });
+        }
+
+        return res.status(500).json({
+            message: 'Unable to update primary image.',
+        });
+    }
+};
+
+export const deleteProductImageController = async (req, res) => {
+    try {
+        const productId = Number(req.params.id);
+        const imageId = Number(req.params.imageId);
+
+        if (
+            !Number.isInteger(productId) ||
+            productId <= 0 ||
+            !Number.isInteger(imageId) ||
+            imageId <= 0
+        ) {
+            return res.status(400).json({ message: 'Invalid product or image ID.' });
+        }
+
+        const image = await deleteProductImage(productId, imageId);
+
+        return res.status(200).json({
+            message: 'Product image removed successfully.',
+            image,
+        });
+    } catch (error) {
+        console.error('Delete product image error:', error);
+
+        if (error.message === 'Product image not found.') {
+            return res.status(404).json({ message: error.message });
+        }
+
+        return res.status(500).json({
+            message: 'Unable to delete product image.',
         });
     }
 };

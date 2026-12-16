@@ -2,7 +2,7 @@
 @use '../../../styles/mixins' as mix;
 
 .productContainer {
-    @include mix.customer-section;
+    @include mix.customer-section-1;
 }
 
 // .header {

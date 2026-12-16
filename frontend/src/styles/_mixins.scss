@@ -34,7 +34,7 @@
     }
 }
 
-@mixin customer-section {
+@mixin customer-section-1 {
     width: 100%;
     max-width: 1440px;
     margin-inline: auto;
@@ -44,6 +44,24 @@
     // Tablet
     @media (min-width: 768px) {
         padding-block: 144px;
+        padding-inline: 40px;
+    }
+
+    // Desktop
+    @media (min-width: 1024px) {
+        padding-inline: 72px;
+    }
+}
+
+@mixin customer-section-2 {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-block: 92px;
+    padding-inline: 16px;
+
+    // Tablet
+    @media (min-width: 768px) {
         padding-inline: 40px;
     }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getOrders } from '../../../api/orders';
-import { formatPrice } from '../../../utils/formatPrice';
+// import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
 
 import styles from './orders.module.scss';
@@ -48,9 +48,8 @@ function Orders() {
     }
 
     return (
-        <div className={styles.ordersContainer}>
-            <h1>My Orders</h1>
-            <p className={styles.description}>View your order history and track your purchases.</p>
+        <section className={styles.ordersSection}>
+            <h2>My Orders</h2>
 
             {error && (
                 <p className={styles.error} role="alert">
@@ -59,23 +58,23 @@ function Orders() {
             )}
 
             {!error && orders.length === 0 && (
-                <section className={styles.emptyState}>
+                <div className={styles.emptyState}>
                     <h2>No orders yet</h2>
                     <p>Your completed checkout orders will appear here.</p>
-                    <Link to="/customer/cart" className={styles.actionLink}>
-                        Go to cart
-                    </Link>
-                </section>
+                </div>
             )}
 
             {orders.length > 0 && (
                 <div className={styles.orderList}>
                     {orders.map((order) => (
-                        <article className={styles.orderCard} key={order.id}>
+                        <Link
+                            to={`/customer/orders/${order.id}`}
+                            className={styles.orderCard}
+                            key={order.id}>
                             <div className={styles.orderHeader}>
                                 <div>
-                                    <h2>Order #{order.id}</h2>
                                     <p className={styles.orderDate}>{formatDate(order.created_at)}</p>
+                                    <h3>Order #{order.id}</h3>
                                 </div>
 
                                 <span
@@ -86,23 +85,19 @@ function Orders() {
                                 </span>
                             </div>
 
-                            <div className={styles.orderFooter}>
+                            {/* <div className={styles.orderFooter}>
                                 <div>
                                     <span className={styles.totalLabel}>Order total</span>
                                     <strong className={styles.total}>
                                         {formatPrice(order.total_amount)}
                                     </strong>
                                 </div>
-
-                                <Link to={`/customer/orders/${order.id}`} className={styles.actionLink}>
-                                    View details
-                                </Link>
-                            </div>
-                        </article>
+                            </div> */}
+                        </Link>
                     ))}
                 </div>
             )}
-        </div>
+        </section>
     );
 }
 

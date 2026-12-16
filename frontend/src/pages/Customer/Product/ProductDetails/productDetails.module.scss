@@ -3,7 +3,7 @@
 @use '../../../../styles/variables/colors' as clr;
 
 .productsContainer {
-    @include mix.customer-section;
+    @include mix.customer-section-1;
 }
 
 .backLink {
@@ -35,7 +35,6 @@
     min-height: 280px;
     align-items: center;
     justify-content: center;
-    padding: 20px;
     border-radius: 12px;
     background: #f4f4f4;
     color: #777;
@@ -129,6 +128,7 @@
     }
 
     .productGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 32px 16px;
     }
 
@@ -160,7 +160,6 @@
     }
 
     .productGrid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 40px 16px;
     }
 }

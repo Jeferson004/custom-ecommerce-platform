@@ -6,7 +6,7 @@ function ContactUs() {
             {/* Contact Us Section */}
             <section className={`${styles.sections} ${styles.contactus}`}>
                 <div className={styles.headerAndDescription}>
-                    <h1>Get in touch</h1>
+                    <h2>Get in touch</h2>
                     <p>Ask us about product specs, sizing, or delivery.</p>
                 </div>
 

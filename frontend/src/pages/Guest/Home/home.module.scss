@@ -3,7 +3,7 @@
 @use '../../../styles/variables/colors' as clr;
 
 .sections {
-    @include mix.customer-section;
+    @include mix.customer-section-1;
 }
 
 .hero,
@@ -26,7 +26,7 @@
 }
 
 .heroButton {
-    margin-top: 40px;
+    margin-top: 20px;
     width: 100%;
     display: flex;
     justify-content: flex-end;
@@ -35,12 +35,9 @@
 .services,
 .products,
 .faq {
-    display: flex;
-    flex-direction: column;
-    row-gap: 40px;
-
     .headerAndDescription {
         max-width: 592px;
+        margin-bottom: 40px;
 
         h2 {
             @include mix.typography(display-xl, bold);
@@ -56,7 +53,9 @@
 }
 
 .productsButton {
-    margin-inline: auto;
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
 }
 
 .serviceCardsContainer {
@@ -80,14 +79,6 @@
     }
 
     .hero,
-    .cta,
-    .services,
-    .products,
-    .faq {
-        row-gap: 40px;
-    }
-
-    .hero,
     .cta {
         .headerAndDescription {
             h1 {
@@ -96,10 +87,37 @@
         }
     }
 
+    .heroButton {
+        justify-content: center;
+    }
+
     .services,
     .products,
     .faq {
-        row-gap: 40px;
+        .headerAndDescription {
+            margin-inline: auto;
+        }
+    }
+
+    .hero,
+    .services,
+    .products,
+    .faq,
+    .cta {
+        .headerAndDescription {
+            text-align: center;
+        }
+    }
+
+    .faq {
+        .headerAndDescription {
+            max-width: 800px;
+        }
+    }
+
+    .services,
+    .products,
+    .faq {
         .headerAndDescription {
             h2 {
                 margin-bottom: 16px;

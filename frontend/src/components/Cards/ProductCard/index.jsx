@@ -25,7 +25,11 @@ function ProductCard({ product }) {
                 }
             }}>
             <div className={styles.imagePlaceholder}>
-                <span>No image available</span>
+                {product.image_url ? (
+                    <img src={product.image_url} alt={product.name} />
+                ) : (
+                    <span>No image available</span>
+                )}
             </div>
 
             <div className={styles.content}>

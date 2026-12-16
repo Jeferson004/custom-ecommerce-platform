@@ -13,6 +13,10 @@
         filter: grayscale(1);
         cursor: not-allowed;
     }
+
+    &:focus-visible {
+        border-radius: 6px;
+    }
 }
 
 .imagePlaceholder {
@@ -20,19 +24,15 @@
     align-items: center;
     justify-content: center;
     min-height: 180px;
-    padding: 16px;
     background: #f4f4f4;
     color: #777;
     font-size: 0.875rem;
 }
 
 .content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
     row-gap: 4px;
     margin-top: 16px;
+    text-align: center;
 }
 
 .name {
@@ -41,11 +41,13 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    margin-bottom: 4px;
 }
 
 .priceAndStock {
     display: flex;
     flex-direction: column;
+    text-align: center;
     gap: 8px;
     width: 100%;
     @include mix.typography(text-sm, regular);
@@ -55,36 +57,36 @@
     color: #dc2626;
 }
 
-.viewButton {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin-top: auto;
-    padding: 11px 14px;
-    border: 0;
-    border-radius: 6px;
-    background: #222;
-    color: #fff;
-    font: inherit;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
+// .viewButton {
+//     display: block;
+//     width: 100%;
+//     box-sizing: border-box;
+//     margin-top: auto;
+//     padding: 11px 14px;
+//     border: 0;
+//     border-radius: 6px;
+//     background: #222;
+//     color: #fff;
+//     font: inherit;
+//     text-align: center;
+//     text-decoration: none;
+//     cursor: pointer;
 
-    &:hover {
-        background: #444;
-    }
+//     &:hover {
+//         background: #444;
+//     }
 
-    &:focus-visible {
-        outline: 2px solid #2563eb;
-        outline-offset: 3px;
-    }
+//     &:focus-visible {
+//         outline: 2px solid #2563eb;
+//         outline-offset: 3px;
+//     }
 
-    &[aria-disabled='true'] {
-        background: #ddd;
-        color: #777;
-        cursor: not-allowed;
-    }
-}
+//     &[aria-disabled='true'] {
+//         background: #ddd;
+//         color: #777;
+//         cursor: not-allowed;
+//     }
+// }
 
 // Tablet: 768px and above
 @media (min-width: 768px) {
@@ -97,10 +99,10 @@
     }
 
     .priceAndStock {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
+        // flex-direction: row;
+        // justify-content: space-between;
+        // align-items: center;
+        // gap: 8px;
     }
 }
 

@@ -1,5 +1,32 @@
+@use 'sass:map';
 @use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
 
 .sections {
-    @include mix.customer-section;
+    @include mix.customer-section-1;
+}
+
+.aboutus {
+    margin-top: 74px;
+    max-width: 592px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 40px;
+}
+
+.headerAndDescription {
+    max-width: 592px;
+    text-align: center;
+    margin-inline: auto;
+
+    h2 {
+        @include mix.typography(display-xl, bold);
+        color: map.get(clr.$colors, grey-10);
+        margin-bottom: 16px;
+    }
+
+    p {
+        @include mix.typography(text-md, regular);
+        color: map.get(clr.$colors, grey-5);
+    }
 }

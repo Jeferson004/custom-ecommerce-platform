@@ -1,8 +1,9 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
 .addressContainer {
-    width: min(1200px, calc(100% - 32px));
-    margin-inline: auto;
-    padding-block: 40px;
-    margin-top: 74px;
+    @include mix.customer-section-2;
 }
 
 .header {
@@ -97,9 +98,9 @@
 }
 
 .form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 
     label {
         display: flex;
@@ -231,12 +232,19 @@
     color: #236b38;
 }
 
-@media (max-width: 500px) {
-    // .addressContainer {
-    //     width: min(100% - 1.25rem, 1000px);
-    //     padding-block: 1.5rem;
-    // }
+@media (min-width: 768px) {
+    .addressContainer {
+        max-width: 592px;
+    }
+}
 
+// Desktop
+@media (min-width: 1024px) {
+
+}
+
+
+@media (max-width: 500px) {
     .header {
         align-items: flex-start;
         flex-direction: column;

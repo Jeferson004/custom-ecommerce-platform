@@ -1,11 +1,16 @@
-// import styles from './aboutUs.module.scss';
+import styles from './aboutUs.module.scss';
 
 function AboutUs() {
     return (
-        <div>
-            <h1>About Us</h1>
-            <p>Learn more about our company!</p>
-        </div>
+        <>
+         {/* Contact Us Section */}
+            <section className={`${styles.sections} ${styles.aboutus}`}>
+                <div className={styles.headerAndDescription}>
+                    <h2>About Us</h2>
+                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Amet nemo, pariatur incidunt quidem sint eos beatae. Accusamus vitae, error exercitationem veritatis mollitia modi dicta labore nobis natus dolorum ratione assumenda!</p>
+                </div>
+            </section>
+        </>
     );
 }
 

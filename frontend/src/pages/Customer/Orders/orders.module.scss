@@ -1,88 +1,88 @@
-.ordersContainer {
-    width: min(1200px, calc(100% - 32px));
-    margin-inline: auto;
-    padding-block: 40px;
-    margin-top: 74px;
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
 
-    h1 {
-        margin-bottom: 8px;
+.ordersSection {
+    @include mix.customer-section-2;
+
+    h2 {
+        @include mix.typography(display-md, bold);
+        color: map.get(clr.$colors, grey-10);
+        margin-bottom: 40px;
     }
-}
-
-.description {
-    margin-bottom: 28px;
-    color: #666;
-    line-height: 1.5;
 }
 
 .orderList {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+}
+
+.orderCard:first-child {
+    border-top: 1px solid map.get(clr.$colors, grey-2);
 }
 
 .orderCard {
-    padding: 22px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    background: #fff;
+    padding-block: 16px;
+    border-bottom: 1px solid map.get(clr.$colors, grey-2);
+    text-decoration: none;
 }
 
 .orderHeader {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid #eee;
 
-    h2 {
+    h3 {
         margin: 0;
-        font-size: 1.1rem;
+        @include mix.typography(text-md, bold);
+        color: map.get(clr.$colors, grey-8);
     }
 }
 
 .orderDate {
-    margin: 8px 0 0;
-    color: #666;
-    font-size: 0.9rem;
+    @include mix.typography(text-sm, regular);
+    color: map.get(clr.$colors, grey-5);
 }
 
 .status {
     display: inline-block;
-    padding: 6px 10px;
-    border-radius: 20px;
+    padding: 6px 8px;
+    border-radius: 8px;
     background: #eee;
     color: #333;
-    font-size: 0.8rem;
-    font-weight: 600;
+    @include mix.typography(text-sm, semibold);
     text-transform: capitalize;
     white-space: nowrap;
 }
 
 .status_pending {
-    background: #fff0c2;
-    color: #795500;
+    background: map.get(clr.$colors, orange-1);
+    color: map.get(clr.$colors, orange-5);
+    border: 1px solid map.get(clr.$colors, orange-2);
 }
 
 .status_processing {
-    background: #dceaff;
-    color: #174b96;
+    background: map.get(clr.$colors, purple-1);
+    color: map.get(clr.$colors, purple-5);
+    border: 1px solid map.get(clr.$colors, purple-2);
 }
 
 .status_shipped {
-    background: #e8ddff;
-    color: #56349b;
+    background: map.get(clr.$colors, cyan-1);
+    color: map.get(clr.$colors, cyan-5);
+    border: 1px solid map.get(clr.$colors, cyan-2);
 }
 
 .status_delivered {
-    background: #d9f5e3;
-    color: #176b39;
+    background: map.get(clr.$colors, green-1);
+    color: map.get(clr.$colors, green-5);
+    border: 1px solid map.get(clr.$colors, green-2);
 }
 
 .status_cancelled {
-    background: #ffe0e0;
-    color: #a32121;
+    background: map.get(clr.$colors, red-1);
+    color: map.get(clr.$colors, red-5);
+    border: 1px solid map.get(clr.$colors, red-2);
 }
 
 .orderFooter {
@@ -144,26 +144,20 @@
     color: #a11;
 }
 
-@media (max-width: 500px) {
-    // .ordersContainer {
-    //     margin: 24px auto;
-    // }
-
-    .orderCard {
-        padding: 16px;
+@media (min-width: 768px) {
+    .ordersSection {
+        max-width: 592px;
     }
 
-    .orderHeader {
-        flex-direction: column;
+    .checkoutAndClearButtons {
+        display: flex;
+        flex-direction: row-reverse;
+        column-gap: 16px;
+        margin-top: 40px;
     }
+}
 
-    .orderFooter {
-        align-items: stretch;
-        flex-direction: column;
-    }
+// Desktop
+@media (min-width: 1024px) {
 
-    .actionLink {
-        width: 100%;
-        box-sizing: border-box;
-    }
 }

@@ -141,10 +141,15 @@ function ProductDetails() {
 
     return (
         <div className={styles.productsContainer}>
-
             {/* Product Preview Section */}
             <section className={styles.productPreviewSection}>
-                <div className={styles.imagePlaceholder}>No image available</div>
+                <div className={styles.imagePlaceholder}>
+                    {product.image_url ? (
+                        <img src={product.image_url} alt={product.name} />
+                    ) : (
+                        <span>No image available</span>
+                    )}
+                </div>
 
                 <div className={styles.productInfo}>
                     <p className={styles.category}>{product.category_name || 'Uncategorized'}</p>

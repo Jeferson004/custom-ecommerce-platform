@@ -81,7 +81,7 @@ function OrderDetails() {
 
     if (error && !orderData) {
         return (
-            <div className={styles.ordersDetailsContainer}>
+            <div className={styles.ordersDetailsSection}>
                 <h1>Order Details</h1>
                 <p className={styles.error} role="alert">
                     {error}
@@ -93,7 +93,7 @@ function OrderDetails() {
 
     if (!orderData?.order) {
         return (
-            <div className={styles.ordersDetailsContainer}>
+            <div className={styles.ordersDetailsSection}>
                 <h1>Order not found</h1>
                 <Link to="/customer/orders">Back to my orders</Link>
             </div>
@@ -104,11 +104,7 @@ function OrderDetails() {
     const canCancel = order.status === 'pending';
 
     return (
-        <div className={styles.ordersDetailsContainer}>
-            <Link to="/customer/orders" className={styles.backLink}>
-                ← Back to my orders
-            </Link>
-
+        <div className={styles.ordersDetailsSection}>
             <header className={styles.header}>
                 <div>
                     <h1>Order #{order.id}</h1>
@@ -186,9 +182,6 @@ function OrderDetails() {
 
             {canCancel && (
                 <section className={styles.cancelSection}>
-                    <h2>Cancel order</h2>
-                    <p>You can cancel this order while its status is pending.</p>
-
                     <button
                         type="button"
                         className={styles.cancelButton}

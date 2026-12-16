@@ -3,7 +3,7 @@
 @use '../../../styles/variables/colors' as clr;
 
 .cartSection {
-    @include mix.customer-section;
+    @include mix.customer-section-2;
 
     h2 {
         @include mix.typography(display-md, bold);
@@ -25,11 +25,11 @@
 .emptyCart {
     padding: 3rem 1rem;
     text-align: center;
-    border: 1px solid #e5e5e5;
     border-radius: 12px;
 
     p {
-        margin: 1rem 0;
+        margin-bottom: 8px;
+        color: 1px solid map.get(clr.$colors, grey-5);
     }
 }
 
@@ -174,7 +174,6 @@
 
 @media (min-width: 768px) {
     .cartSection {
-        padding: 106px 40px 144px 40px;
         max-width: 592px;
     }
 
@@ -183,12 +182,5 @@
         flex-direction: row-reverse;
         column-gap: 16px;
         margin-top: 40px;
-    }
-}
-
-// Desktop
-@media (min-width: 1024px) {
-    .cartSection {
-        padding: 106px 72px 144px 72px;
     }
 }
