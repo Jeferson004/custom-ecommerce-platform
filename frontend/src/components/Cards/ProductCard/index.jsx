@@ -24,11 +24,16 @@ function ProductCard({ product }) {
                     event.preventDefault();
                 }
             }}>
-            <div className={styles.imagePlaceholder}>
+            <div className={styles.imageContainer}>
                 {product.image_url ? (
-                    <img src={product.image_url} alt={product.name} />
+                    <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className={styles.productImage}
+                        loading="lazy"
+                    />
                 ) : (
-                    <span>No image available</span>
+                    <span className={styles.imageFallback}>No image available</span>
                 )}
             </div>
 

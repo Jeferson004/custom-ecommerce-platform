@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getProducts, createProduct, updateProduct } from '../../../api/products';
+import { getProducts, getProductById, createProduct, updateProduct } from '../../../api/products';
 import { getCategories } from '../../../api/categories';
 import ProductForm from './ProductForm';
 import styles from './products.module.scss';
@@ -7,11 +7,15 @@ import styles from './products.module.scss';
 function AdminProducts() {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
+
     const [showForm, setShowForm] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
+
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [loadingEditId, setLoadingEditId] = useState(null);
     const [updatingProductId, setUpdatingProductId] = useState(null);
+
+    const [error, setError] = useState('');
 
     // Fetch products and categories.
     const fetchData = async () => {
@@ -62,24 +66,44 @@ function AdminProducts() {
 
     // Create or update a product.
     const handleSubmitProduct = async (productData) => {
-        if (editingProduct) {
-            await updateProduct(editingProduct.id, productData);
-        } else {
-            await createProduct(productData);
+        const response = editingProduct
+            ? await updateProduct(editingProduct.id, productData)
+            : await createProduct(productData);
+
+        const savedProduct = response?.product ?? response?.data?.product ?? response?.data ?? response;
+
+        if (!savedProduct?.id) {
+            throw new Error('Unable to retrieve the saved product ID.');
         }
 
-        await fetchData();
-
-        setShowForm(false);
-        setEditingProduct(null);
+        return savedProduct;
     };
 
-    // Select a product for editing.
-    const handleEditProduct = (product) => {
-        setEditingProduct(product);
-        setShowForm(true);
+    // Load complete product details before opening edit form.
+    const handleEditProduct = async (product) => {
+        try {
+            setError('');
+            setLoadingEditId(product.id);
+
+            const response = await getProductById(product.id);
+
+            const productDetails =
+                response?.product ?? response?.data?.product ?? response?.data ?? response;
+
+            if (!productDetails?.id) {
+                throw new Error('Unable to load product details.');
+            }
+
+            setEditingProduct(productDetails);
+            setShowForm(true);
+        } catch (error) {
+            setError(error.message || 'Unable to load product details.');
+        } finally {
+            setLoadingEditId(null);
+        }
     };
 
+    // Activate or deactivate a product.
     const handleToggleProductStatus = async (product) => {
         try {
             setError('');
@@ -95,7 +119,6 @@ function AdminProducts() {
             };
 
             await updateProduct(product.id, productData);
-
             await fetchData();
         } catch (error) {
             setError(error.message || 'Unable to update product status.');
@@ -104,16 +127,18 @@ function AdminProducts() {
         }
     };
 
-    // Open the form in create mode.
+    // Open create form.
     const handleAddProduct = () => {
         setEditingProduct(null);
         setShowForm(true);
     };
 
-    // Close and reset the form.
-    const handleCloseForm = () => {
+    // Close form and refresh product list.
+    const handleCloseForm = async () => {
         setShowForm(false);
         setEditingProduct(null);
+
+        await fetchData();
     };
 
     if (loading) {
@@ -128,7 +153,7 @@ function AdminProducts() {
                     <p>Manage your store products.</p>
                 </div>
 
-                <button type="button" onClick={handleAddProduct}>
+                <button type="button" onClick={handleAddProduct} disabled={Boolean(loadingEditId)}>
                     Add product
                 </button>
             </div>
@@ -174,14 +199,21 @@ function AdminProducts() {
                                         <td>
                                             <button
                                                 type="button"
-                                                onClick={() => handleEditProduct(product)}>
-                                                Edit
+                                                onClick={() => handleEditProduct(product)}
+                                                disabled={
+                                                    Boolean(loadingEditId) ||
+                                                    updatingProductId === product.id
+                                                }>
+                                                {loadingEditId === product.id ? 'Loading...' : 'Edit'}
                                             </button>
 
                                             <button
                                                 type="button"
                                                 onClick={() => handleToggleProductStatus(product)}
-                                                disabled={updatingProductId === product.id}>
+                                                disabled={
+                                                    updatingProductId === product.id ||
+                                                    Boolean(loadingEditId)
+                                                }>
                                                 {updatingProductId === product.id
                                                     ? 'Updating...'
                                                     : product.is_active

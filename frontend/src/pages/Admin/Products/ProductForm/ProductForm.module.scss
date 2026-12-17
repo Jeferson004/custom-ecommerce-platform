@@ -50,6 +50,18 @@
     }
 }
 
+.imagePreviews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
 .formActions {
     display: flex;
     gap: 8px;
@@ -74,5 +86,57 @@
             background-color: red;
             color: white;
         }
+    }
+}
+
+.existingImagesSection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    > p {
+        font-weight: 600;
+    }
+}
+
+.imagePreviews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.existingImage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #f4f4f4;
+
+    img {
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        object-fit: contain;
+    }
+}
+
+.primaryBadge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #222;
+    color: white;
+    font-size: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .imagePreviews {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }

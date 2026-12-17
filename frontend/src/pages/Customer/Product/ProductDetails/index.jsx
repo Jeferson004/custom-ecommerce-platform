@@ -12,16 +12,15 @@ function ProductDetails() {
     const { addToCart } = useCart();
     const { id } = useParams();
 
-    // Shared data hooks
     const { getStockQuantity, loadingInventory, inventoryError } = useInventory();
     const { products, loadingProducts, productsError } = useProducts();
 
-    // Selected product states
     const [product, setProduct] = useState(null);
     const [loadingProduct, setLoadingProduct] = useState(true);
     const [productError, setProductError] = useState('');
 
-    // Add to cart states
+    const [selectedImageUrl, setSelectedImageUrl] = useState('');
+
     const [addingToCart, setAddingToCart] = useState(false);
     const [cartMessage, setCartMessage] = useState('');
     const [cartError, setCartError] = useState('');
@@ -34,8 +33,8 @@ function ProductDetails() {
             setLoadingProduct(true);
             setProductError('');
             setProduct(null);
+            setSelectedImageUrl('');
 
-            // Clear previous product's cart messages
             setCartMessage('');
             setCartError('');
 
@@ -136,6 +135,31 @@ function ProductDetails() {
     const stockQuantity = getStockQuantity(product.id);
     const isOutOfStock = stockQuantity !== null && stockQuantity < 1;
 
+    // Prepare gallery images
+    const galleryImages = Array.isArray(product.images)
+        ? product.images.filter((image) => image?.image_url)
+        : [];
+
+    // Backward compatibility with products that only have image_url
+    const productImages =
+        galleryImages.length > 0
+            ? galleryImages
+            : product.image_url
+              ? [
+                    {
+                        image_url: product.image_url,
+                        alt_text: product.name,
+                        is_primary: true,
+                    },
+                ]
+              : [];
+
+    // Find selected image, otherwise use primary image or first image
+    const selectedImage =
+        productImages.find((image) => image.image_url === selectedImageUrl) ||
+        productImages.find((image) => image.is_primary) ||
+        productImages[0];
+
     // Exclude currently selected product
     const otherProducts = products.filter((item) => String(item.id) !== String(product.id));
 
@@ -143,11 +167,43 @@ function ProductDetails() {
         <div className={styles.productsContainer}>
             {/* Product Preview Section */}
             <section className={styles.productPreviewSection}>
-                <div className={styles.imagePlaceholder}>
-                    {product.image_url ? (
-                        <img src={product.image_url} alt={product.name} />
-                    ) : (
-                        <span>No image available</span>
+                <div className={styles.imageGallery}>
+                    <div className={styles.mainImageContainer}>
+                        {selectedImage ? (
+                            <img
+                                src={selectedImage.image_url}
+                                alt={selectedImage.alt_text || product.name}
+                                className={styles.mainImage}
+                            />
+                        ) : (
+                            <span className={styles.imageFallback}>No image available</span>
+                        )}
+                    </div>
+
+                    {productImages.length > 1 && (
+                        <div className={styles.thumbnailList} aria-label="Product images">
+                            {productImages.map((image, index) => {
+                                const isSelected = selectedImage?.image_url === image.image_url;
+
+                                return (
+                                    <button
+                                        key={image.id ?? image.image_url}
+                                        type="button"
+                                        className={`${styles.thumbnailButton} ${
+                                            isSelected ? styles.selectedThumbnail : ''
+                                        }`}
+                                        onClick={() => setSelectedImageUrl(image.image_url)}
+                                        aria-label={`View product image ${index + 1}`}
+                                        aria-pressed={isSelected}>
+                                        <img
+                                            src={image.image_url}
+                                            alt=""
+                                            className={styles.thumbnailImage}
+                                        />
+                                    </button>
+                                );
+                            })}
+                        </div>
                     )}
                 </div>
 
