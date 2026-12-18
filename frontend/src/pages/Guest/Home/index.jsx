@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import styles from './home.module.scss';
-import Button from '../../../components/Buttons';
+import { LinkButton } from '../../../components/Buttons';
 import ProductCard from '../../../components/Cards/ProductCard';
 import useProducts from '../../../hooks/useProducts';
 import ServiceCard from '../../../components/Cards/ServiceCard';
@@ -55,9 +55,9 @@ function Home() {
                         wherever life takes you.
                     </p>
                     <div className={styles.heroButton}>
-                        <Button variant="primary" as={Link} to="/products">
+                        <LinkButton variant="primary" as={Link} to="/products">
                             Shop the collection
-                        </Button>
+                        </LinkButton>
                     </div>
                 </div>
             </section>
@@ -135,9 +135,9 @@ function Home() {
                 )}
 
                 <div className={styles.productsButton}>
-                    <Button variant="primary" as={Link} to="/products">
+                    <LinkButton variant="primary" as={Link} to="/products">
                         View all products
-                    </Button>
+                    </LinkButton>
                 </div>
             </section>
 
@@ -161,11 +161,11 @@ function Home() {
                         Upgrade your setup, make a room more comfortable, or pick up something useful
                         for the road.
                     </p>
-                    
+
                     <div className={styles.heroButton}>
-                        <Button variant="primary" as={Link} to="/products">
+                        <LinkButton variant="primary" as={Link} to="/products">
                             Explore the shop
-                        </Button>
+                        </LinkButton>
                     </div>
                 </div>
             </section>

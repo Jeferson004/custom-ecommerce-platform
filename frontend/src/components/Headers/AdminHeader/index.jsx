@@ -18,9 +18,7 @@ function AdminHeader({ isOpen, onMenuClick, menuButtonRef }) {
                 <span></span>
             </button>
 
-            <h1>Lorem</h1>
-
-            <div className={styles.headerActions}>
+            <div className={styles.headerText}>
                 <span>Administration</span>
             </div>
         </header>

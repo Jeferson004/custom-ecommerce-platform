@@ -7,7 +7,7 @@
 
     h2 {
         @include mix.typography(display-md, bold);
-        color: map.get(clr.$colors, grey-10);
+        color: map.get(clr.$colors, grey-8);
         margin-bottom: 40px;
     }
 }
@@ -33,21 +33,21 @@
     }
 }
 
-.cartItem:first-child {
-    border-top: 1px solid map.get(clr.$colors, grey-2);
-}
-
 .cartItem {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 4px;
     padding-block: 16px;
-    border-bottom: 1px solid map.get(clr.$colors, grey-2);
+    border-bottom: 1px solid map.get(clr.$colors, grey-1);
+
+    &:first-child {
+        border-top: 1px solid map.get(clr.$colors, grey-1);
+    }
 
     p:nth-child(1) {
         @include mix.typography(text-md, bold);
-        color: map.get(clr.$colors, grey-10);
+        color: map.get(clr.$colors, grey-8);
     }
 
     p:nth-child(2),
@@ -78,7 +78,7 @@
     button {
         height: max-content;
         width: max-content;
-        border: 1px solid map.get(clr.$colors, grey-2);
+        border: 1px solid map.get(clr.$colors, grey-1);
         border-radius: 6px;
         background: transparent;
         cursor: pointer;
@@ -157,7 +157,7 @@
 }
 
 .checkoutButton {
-    background-color: map.get(clr.$colors, grey-10);
+    background-color: map.get(clr.$colors, grey-8);
     color: map.get(clr.$colors, grey-1);
 
     &:hover {
@@ -169,7 +169,7 @@
     border: none;
     background-color: transparent;
     color: map.get(clr.$colors, red-5);
-    border: 1px solid map.get(clr.$colors, grey-2);
+    border: 1px solid map.get(clr.$colors, grey-1);
 }
 
 @media (min-width: 768px) {

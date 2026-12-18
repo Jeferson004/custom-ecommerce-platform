@@ -14,7 +14,7 @@
 
         h1 {
             @include mix.typography(display-2xl, bold);
-            color: map.get(clr.$colors, grey-10);
+            color: map.get(clr.$colors, grey-8);
             margin-bottom: 16px;
         }
 
@@ -41,7 +41,7 @@
 
         h2 {
             @include mix.typography(display-xl, bold);
-            color: map.get(clr.$colors, grey-10);
+            color: map.get(clr.$colors, grey-8);
             margin-bottom: 16px;
         }
 

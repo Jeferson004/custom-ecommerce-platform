@@ -93,10 +93,7 @@ function AdminOrders() {
     return (
         <div className={styles.container}>
             <header className={styles.ordersHeader}>
-                <div>
-                    <h1>Orders</h1>
-                    <p>Manage and monitor customer orders.</p>
-                </div>
+                <h2>Orders</h2>
             </header>
 
             <section className={styles.ordersSection}>

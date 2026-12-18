@@ -1,9 +1,34 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
 .container {
     width: 100%;
 }
 
 .header {
-    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 40px;
+
+    h2 {
+        @include mix.typography(display-md, bold);
+        color: map.get(clr.$colors, grey-8);
+        margin-bottom: 8px;
+    }
+}
+
+.addButtonContainer {
+    width: max-content;
+    margin-left: auto;
+}
+
+.inventoryList {
+    h3 {
+        @include mix.typography(text-md, bold);
+        color: map.get(clr.$colors, grey-8);
+        margin-bottom: 8px;
+    }
 }
 
 .tableWrapper {
@@ -11,7 +36,7 @@
     overflow-x: auto;
 }
 
-table {
+.table {
     width: 100%;
     border-collapse: collapse;
     white-space: nowrap;
@@ -20,19 +45,37 @@ table {
     td {
         padding: 12px;
         text-align: left;
-        border-bottom: 1px solid #e5e7eb;
-        font-size: 0.875rem;
+        border-bottom: 1px solid map.get(clr.$colors, grey-2);
+        @include mix.typography(text-sm, medium);
+        color: map.get(clr.$colors, grey-5);
     }
 
     th {
-        color: #6b7280;
-        font-weight: 600;
-        background: #f9fafb;
+        color: map.get(clr.$colors, grey-8);
     }
 
     tr:last-child td {
         border-bottom: none;
     }
+}
+
+.actionButtons {
+    button:first-child {
+        margin-right: 8px;
+    }
+}
+
+// Tablet: 768px and above
+@media (min-width: 768px) {
+    .header {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 16px;
+    }
+}
+
+// Desktop: 1024px and above
+@media (min-width: 1024px) {
 }
 
 .inStock,

@@ -1,33 +1,74 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
 .container {
     width: 100%;
+}
 
+.header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 40px;
+
+    h2 {
+        @include mix.typography(display-md, bold);
+        color: map.get(clr.$colors, grey-8);
+        margin-bottom: 8px;
+    }
+}
+
+.transactionList {
+    h3 {
+        @include mix.typography(text-md, bold);
+        color: map.get(clr.$colors, grey-8);
+        margin-bottom: 8px;
+    }
+}
+
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+
+    th,
+    td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid map.get(clr.$colors, grey-2);
+        @include mix.typography(text-sm, medium);
+        color: map.get(clr.$colors, grey-5);
+    }
+
+    th {
+        color: map.get(clr.$colors, grey-8);
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+}
+
+.actionButtons {
+    button:first-child {
+        margin-right: 8px;
+    }
+}
+
+// Tablet: 768px and above
+@media (min-width: 768px) {
     .header {
-        margin-bottom: 28px;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 16px;
     }
+}
 
-    .transactionList {
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            white-space: nowrap;
-
-            th,
-            td {
-                padding: 12px;
-                text-align: left;
-                border-bottom: 1px solid #e5e7eb;
-                font-size: 0.875rem;
-            }
-
-            th {
-                color: #6b7280;
-                font-weight: 600;
-                background: #f9fafb;
-            }
-
-            tbody tr:last-child td {
-                border-bottom: none;
-            }
-        }
-    }
+// Desktop: 1024px and above
+@media (min-width: 1024px) {
 }

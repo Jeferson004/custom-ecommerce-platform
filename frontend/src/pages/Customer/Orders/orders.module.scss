@@ -7,7 +7,7 @@
 
     h2 {
         @include mix.typography(display-md, bold);
-        color: map.get(clr.$colors, grey-10);
+        color: map.get(clr.$colors, grey-8);
         margin-bottom: 40px;
     }
 }
@@ -17,14 +17,14 @@
     flex-direction: column;
 }
 
-.orderCard:first-child {
-    border-top: 1px solid map.get(clr.$colors, grey-2);
-}
-
 .orderCard {
     padding-block: 16px;
-    border-bottom: 1px solid map.get(clr.$colors, grey-2);
+    border-bottom: 1px solid map.get(clr.$colors, grey-1);
     text-decoration: none;
+
+    &:first-child {
+        border-top: 1px solid map.get(clr.$colors, grey-1);
+    }
 }
 
 .orderHeader {
@@ -159,5 +159,4 @@
 
 // Desktop
 @media (min-width: 1024px) {
-
 }

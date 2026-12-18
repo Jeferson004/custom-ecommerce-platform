@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import styles from './productForm.module.scss'
 
 function ProductImagePreview({ file, onRemove, disabled }) {
     const imageRef = useRef(null);
@@ -35,7 +36,7 @@ function ProductImagePreview({ file, onRemove, disabled }) {
         <div>
             <img ref={setImageRef} alt={file.name} width="100" />
 
-            <button type="button" onClick={onRemove} disabled={disabled}>
+            <button className={styles.imageButton} type="button" onClick={onRemove} disabled={disabled}>
                 Remove
             </button>
         </div>

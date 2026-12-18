@@ -4,6 +4,7 @@ import { getProducts } from '../../../api/products';
 import InventoryForm from './InventoryForm/InventoryForm';
 import StockUpdateForm from './InventoryForm/StockUpdateForm';
 import styles from './inventory.module.scss';
+import { RegularButton } from '../../../components/Buttons';
 
 const LOW_STOCK_THRESHOLD = 5;
 
@@ -101,14 +102,13 @@ function AdminInventory() {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <div>
-                    <h1>Inventory Management</h1>
-                    <p>Monitor and manage your product stock.</p>
-                </div>
+                <h2>Inventory Management</h2>
 
-                <button type="button" onClick={() => setShowForm(true)}>
-                    Add Inventory
-                </button>
+                <div className={styles.addButtonContainer}>
+                    <RegularButton variant="tertiary" type="button" onClick={() => setShowForm(true)}>
+                        Add Inventory
+                    </RegularButton>
+                </div>
             </div>
 
             {error && <p role="alert">{error}</p>}
@@ -131,7 +131,7 @@ function AdminInventory() {
             )}
 
             <section className={styles.inventoryList}>
-                <h2>Inventory ({inventory.length})</h2>
+                <h3>Inventory ({inventory.length})</h3>
 
                 {inventory.length === 0 ? (
                     <p>No inventory records found.</p>
@@ -165,11 +165,12 @@ function AdminInventory() {
                                             </td>
                                             <td>{new Date(item.updated_at).toLocaleString()}</td>
                                             <td>
-                                                <button
+                                                <RegularButton
+                                                    variant="tertiary"
                                                     type="button"
                                                     onClick={() => setSelectedItem(item)}>
                                                     Update Stock
-                                                </button>
+                                                </RegularButton>
                                             </td>
                                         </tr>
                                     );

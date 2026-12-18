@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '../../styles/mixins' as mix;
 @use '../../styles/variables/colors' as clr;
 
 /* ========== Base ========== */
@@ -12,7 +13,6 @@
     font-family: inherit;
     font-weight: 600;
     text-decoration: none;
-
     cursor: pointer;
     transition:
         background-color 150ms ease,
@@ -20,7 +20,7 @@
         color 150ms ease;
 
     &:focus-visible {
-        outline: 2px solid blue;
+        outline: 2px solid map.get(clr.$colors, blue-6);
         outline-offset: 2px;
     }
 
@@ -43,10 +43,24 @@
 .secondary {
     color: map.get(clr.$colors, grey-10);
     background-color: transparent;
-    border-color: map.get(clr.$colors, border);
 
     &:hover:not(:disabled) {
-        background-color: map.get(clr.$colors, grey-2);
+        background-color: map.get(clr.$colors, grey-1);
+        border-color: map.get(clr.$colors, grey-1);
+    }
+
+    &:active {
+        background-color: map.get(clr.$colors, grey-3);
+    }
+}
+
+.tertiary {
+    color: map.get(clr.$colors, grey-10);
+    background-color: transparent;
+    border-color: map.get(clr.$colors, grey-1);
+
+    &:hover:not(:disabled) {
+        background-color: map.get(clr.$colors, grey-1);
     }
 
     &:active {
@@ -56,16 +70,16 @@
 
 /* ========== Sizes ========== */
 .small {
-    padding: 0.375rem 0.75rem;
-    font-size: 0.8125rem;
+    padding: 6px 12px;
+    @include mix.typography(text-sm, medium);
 }
 
 .medium {
-    padding: 0.625rem 1rem;
-    font-size: 0.875rem;
+    padding: 8px 16px;
+    @include mix.typography(text-md, medium);
 }
 
 .large {
-    padding: 0.75rem 1.25rem;
-    font-size: 1rem;
+    padding: 12px 18px;
+    @include mix.typography(text-lg, medium);
 }

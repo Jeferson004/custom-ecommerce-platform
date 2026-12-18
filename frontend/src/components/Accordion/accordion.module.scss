@@ -1,9 +1,10 @@
 @use 'sass:map';
 @use '../../styles/mixins' as mix;
+@use '../../styles/variables/colors' as clr;
 
 .accordion {
     width: 100%;
-    color: #3b3434;
+    color: map.get(clr.$colors, grey-1);
 }
 
 .item {
@@ -28,14 +29,14 @@
     padding: 16px 0;
     border: 0;
     background: none;
-    color: inherit;
+    color: map.get(clr.$colors, grey-7);
     font: inherit;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
 
     &:focus-visible {
-        outline: 2px solid blue;
+        outline: 2px solid map.get(clr.$colors, blue-6);
         outline-offset: 2px;
     }
 }

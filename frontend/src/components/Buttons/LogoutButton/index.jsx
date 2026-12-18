@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
+import { LinkButton } from '../../Buttons';
 
 function LogoutButton({ className }) {
     const { logout } = useAuth();
@@ -15,9 +16,9 @@ function LogoutButton({ className }) {
     }
 
     return (
-        <button type="button" className={className} onClick={handleLogout}>
+        <LinkButton type="button" className={className} onClick={handleLogout}>
             Logout
-        </button>
+        </LinkButton>
     );
 }
 

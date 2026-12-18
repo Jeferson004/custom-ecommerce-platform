@@ -1,3 +1,7 @@
+@use 'sass:map';
+@use '../../../../styles/mixins' as mix;
+@use '../../../../styles/variables/colors' as clr;
+
 .dialog {
     position: fixed;
     inset: 0;
@@ -8,7 +12,7 @@
     padding: 0;
     border: none;
     border-radius: 8px;
-    background-color: white;
+    background-color: map.get(clr.$colors, white);
 
     &::backdrop {
         background-color: rgba(0, 0, 0, 0.3);
@@ -22,8 +26,8 @@
     gap: 16px;
     max-width: 500px;
     width: 100%;
-    background-color: white;
-    padding: 24px;
+    background-color: map.get(clr.$colors, white);
+    padding: 24px 16px;
     border-radius: 8px;
 }
 
@@ -57,7 +61,7 @@
         }
 
         &:first-child {
-            background-color: blue;
+            background-color: map.get(clr.$colors, blue-6);
             color: white;
         }
 

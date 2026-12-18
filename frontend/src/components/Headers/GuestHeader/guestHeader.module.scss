@@ -8,8 +8,8 @@
     left: 0;
     z-index: 995;
     width: 100%;
-    border-bottom: 1px solid lightgray;
-    background-color: white;
+    border-bottom: 1px solid map.get(clr.$colors, grey-1);
+    background-color: map.get(clr.$colors, white);
 
     .navbar {
         @include mix.customer-header;
@@ -29,8 +29,8 @@
     left: 0;
     width: 100%;
     padding: 16px;
-    background-color: white;
-    border-top: 1px solid lightgray;
+    background-color: map.get(clr.$colors, white);
+    border-top: 1px solid map.get(clr.$colors, grey-1);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
     box-sizing: border-box;
 }
@@ -74,21 +74,21 @@
             border: none;
             border-radius: 6px;
             background-color: transparent;
-            color: black;
+            color: map.get(clr.$colors, black);
             text-decoration: none;
             text-align: left;
             cursor: pointer;
             @include mix.typography(text-sm, medium);
 
             &:hover {
-                background-color: lightgray;
+                background-color: map.get(clr.$colors, grey-1);
             }
         }
 
         .activeLink {
             border-radius: 0;
-            border-bottom: 2px solid black;
-            color: map.get(clr.$colors, grey-10);
+            border-bottom: 2px solid map.get(clr.$colors, black);
+            color: map.get(clr.$colors, grey-8);
             font-weight: 700;
         }
 
@@ -100,7 +100,7 @@
 
 .logoutButton {
     &:hover {
-        background-color: lightgray;
+        background-color: map.get(clr.$colors, grey-1);
     }
 }
 
@@ -122,7 +122,7 @@
         position: absolute;
         width: 24px;
         height: 2px;
-        background-color: black;
+        background-color: map.get(clr.$colors, black);
         border-radius: 2px;
         transition:
             transform 0.25s ease,
@@ -142,7 +142,7 @@
     }
 
     &:hover {
-        background-color: lightgray;
+        background-color: map.get(clr.$colors, grey-1);
     }
 
     &.menuToggleOpen {

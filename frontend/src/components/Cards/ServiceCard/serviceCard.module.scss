@@ -12,7 +12,7 @@
 .headerAndDescription {
     p:first-child {
         @include mix.typography(text-md, bold);
-        color: map.get(clr.$colors, grey-10);
+        color: map.get(clr.$colors, grey-8);
         margin-bottom: 4px;
     }
 

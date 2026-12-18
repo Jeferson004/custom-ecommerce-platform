@@ -31,10 +31,6 @@ const AdminSidebar = forwardRef(function AdminSidebar({ isOpen, isMobile, onNavi
             aria-modal={isMobile && isOpen ? true : undefined}
             aria-label="Admin navigation">
             <div className={styles.container}>
-                <div className={styles.sidebarHeader}>
-                    <h2>Lorem</h2>
-                </div>
-
                 <nav className={styles.navigation} aria-label="Administration">
                     <ul className={styles.list}>
                         {navigation.map((item) => {

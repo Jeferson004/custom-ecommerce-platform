@@ -8,7 +8,7 @@
     min-width: 0;
     overflow: hidden;
     text-decoration: none;
-    color: black;
+    color: map.get(clr.$colors, map.get(clr.$colors, black));
 
     &[aria-disabled='true'] {
         opacity: 0.3;

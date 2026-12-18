@@ -3,6 +3,7 @@ import { getProducts, getProductById, createProduct, updateProduct } from '../..
 import { getCategories } from '../../../api/categories';
 import ProductForm from './ProductForm';
 import styles from './products.module.scss';
+import { RegularButton } from '../../../components/Buttons';
 
 function AdminProducts() {
     const [products, setProducts] = useState([]);
@@ -148,14 +149,17 @@ function AdminProducts() {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <div>
-                    <h1>Product Management</h1>
-                    <p>Manage your store products.</p>
-                </div>
+                <h2>Product Management</h2>
 
-                <button type="button" onClick={handleAddProduct} disabled={Boolean(loadingEditId)}>
-                    Add product
-                </button>
+                <div className={styles.addButtonContainer}>
+                    <RegularButton
+                        variant="tertiary"
+                        type="button"
+                        onClick={handleAddProduct}
+                        disabled={Boolean(loadingEditId)}>
+                        Add product
+                    </RegularButton>
+                </div>
             </div>
 
             {error && <p role="alert">{error}</p>}
@@ -170,7 +174,7 @@ function AdminProducts() {
             )}
 
             <section className={styles.productList}>
-                <h2>Products ({products.length})</h2>
+                <h3>Products ({products.length})</h3>
 
                 {products.length === 0 ? (
                     <p>No products found.</p>
@@ -197,29 +201,35 @@ function AdminProducts() {
                                         <td>₱{Number(product.price).toFixed(2)}</td>
                                         <td>{product.is_active ? 'Active' : 'Inactive'}</td>
                                         <td>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleEditProduct(product)}
-                                                disabled={
-                                                    Boolean(loadingEditId) ||
-                                                    updatingProductId === product.id
-                                                }>
-                                                {loadingEditId === product.id ? 'Loading...' : 'Edit'}
-                                            </button>
+                                            <div className={styles.actionButtons}>
+                                                <RegularButton
+                                                    variant="tertiary"
+                                                    type="button"
+                                                    onClick={() => handleEditProduct(product)}
+                                                    disabled={
+                                                        Boolean(loadingEditId) ||
+                                                        updatingProductId === product.id
+                                                    }>
+                                                    {loadingEditId === product.id
+                                                        ? 'Loading...'
+                                                        : 'Edit'}
+                                                </RegularButton>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => handleToggleProductStatus(product)}
-                                                disabled={
-                                                    updatingProductId === product.id ||
-                                                    Boolean(loadingEditId)
-                                                }>
-                                                {updatingProductId === product.id
-                                                    ? 'Updating...'
-                                                    : product.is_active
-                                                      ? 'Deactivate'
-                                                      : 'Activate'}
-                                            </button>
+                                                <RegularButton
+                                                    variant="tertiary"
+                                                    type="button"
+                                                    onClick={() => handleToggleProductStatus(product)}
+                                                    disabled={
+                                                        updatingProductId === product.id ||
+                                                        Boolean(loadingEditId)
+                                                    }>
+                                                    {updatingProductId === product.id
+                                                        ? 'Updating...'
+                                                        : product.is_active
+                                                          ? 'Deactivate'
+                                                          : 'Activate'}
+                                                </RegularButton>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}

@@ -1,5 +1,9 @@
+@use 'sass:map';
+@use '../../styles/mixins' as mix;
+@use '../../styles/variables/colors' as clr;
+
 .container {
-    background-color: white;
+    background-color: map.get(clr.$colors, white);
     position: absolute;
     inset: 0;
     display: flex;

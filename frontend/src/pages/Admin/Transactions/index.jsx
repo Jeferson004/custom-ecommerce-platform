@@ -44,52 +44,51 @@ function AdminTransactions() {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <div>
-                    <h1>Inventory Transactions</h1>
-                    <p>Review and monitor inventory stock movements.</p>
-                </div>
+                <h2>Inventory Transactions</h2>
             </div>
 
             {error && <p role="alert">{error}</p>}
 
             <section className={styles.transactionList}>
-                <h2>Transaction History ({transactions.length})</h2>
+                <h3>Transaction History ({transactions.length})</h3>
 
                 {transactions.length === 0 ? (
                     <p>No inventory transactions found.</p>
                 ) : (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Product</th>
-                                <th>Previous Stock</th>
-                                <th>Change</th>
-                                <th>New Stock</th>
-                                <th>Reason</th>
-                                <th>Updated By</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {transactions.map((transaction) => (
-                                <tr key={transaction.id}>
-                                    <td>{transaction.id}</td>
-                                    <td>{transaction.product_name}</td>
-                                    <td>{transaction.quantity_before}</td>
-                                    <td>
-                                        {transaction.quantity_change > 0 ? '+' : ''}
-                                        {transaction.quantity_change}
-                                    </td>
-                                    <td>{transaction.quantity_after}</td>
-                                    <td>{transaction.reason}</td>
-                                    <td>{transaction.adjusted_by || 'System'}</td>
-                                    <td>{new Date(transaction.created_at).toLocaleString()}</td>
+                    <div className={styles.tableWrapper}>
+                        <table className={styles.table}>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Product</th>
+                                    <th>Previous Stock</th>
+                                    <th>Change</th>
+                                    <th>New Stock</th>
+                                    <th>Reason</th>
+                                    <th>Updated By</th>
+                                    <th>Date</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+
+                            <tbody>
+                                {transactions.map((transaction) => (
+                                    <tr key={transaction.id}>
+                                        <td>{transaction.id}</td>
+                                        <td>{transaction.product_name}</td>
+                                        <td>{transaction.quantity_before}</td>
+                                        <td>
+                                            {transaction.quantity_change > 0 ? '+' : ''}
+                                            {transaction.quantity_change}
+                                        </td>
+                                        <td>{transaction.quantity_after}</td>
+                                        <td>{transaction.reason}</td>
+                                        <td>{transaction.adjusted_by || 'System'}</td>
+                                        <td>{new Date(transaction.created_at).toLocaleString()}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </section>
         </div>

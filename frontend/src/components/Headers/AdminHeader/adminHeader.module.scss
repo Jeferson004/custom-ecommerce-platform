@@ -1,33 +1,46 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
+// Mobile: default
 .header {
-    min-height: 72px;
-    padding: 0 24px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    min-height: 64px;
+    padding: 0 16px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
+
     border-bottom: 1px solid #e5e7eb;
     background-color: #ffffff;
 
     h1 {
         margin: 0;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 600;
     }
 }
 
-.headerActions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+.headerText {
+    margin-left: 0;
 }
 
 .menuButton {
-    display: none;
+    display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
+
     width: 42px;
     height: 42px;
     padding: 8px;
+
     border: none;
     border-radius: 6px;
     background-color: transparent;
@@ -37,15 +50,17 @@
         display: block;
         width: 24px;
         height: 2px;
-        background-color: black;
+
         border-radius: 2px;
+        background-color: map.get(clr.$colors, black);
+
         transition:
             transform 0.2s ease,
             opacity 0.2s ease;
     }
 
     &:hover {
-        background-color: lightgray;
+        background-color: map.get(clr.$colors, grey-1);
     }
 
     &.menuButtonOpen {
@@ -68,20 +83,35 @@
     }
 }
 
-@media (max-width: 768px) {
+// Tablet: 768px and above
+@media (min-width: 768px) {
     .header {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
+        min-height: 72px;
+        padding: 0 24px;
+
+        h1 {
+            font-size: 20px;
+        }
+    }
+
+    
+    .headerText {
+        gap: 16px;
+    }
+}
+
+// Desktop: 1024px and above
+@media (min-width: 1024px) {
+    .header {
+        position: static;
+        width: auto;
+    }
+    
+    .headerText {
+        margin-left: auto;
     }
 
     .menuButton {
-        display: flex;
-    }
-
-    .header {
-        padding: 0 16px;
-        gap: 16px;
+        display: none;
     }
 }
