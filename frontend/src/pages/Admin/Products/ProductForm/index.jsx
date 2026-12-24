@@ -5,8 +5,20 @@ import {
     deleteProductImage,
     setPrimaryProductImage,
 } from '../../../../api/productImages';
+
 import styles from './productForm.module.scss';
-import ProductImagePreview from './ProductImagePreview';
+import ProductImagePreview from '../ProductImagePreview';
+
+const VALID_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+function isValidImage(file) {
+    return VALID_IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_SIZE;
+}
+
+function getUploadedImage(response) {
+    return response?.image ?? response?.data?.image ?? response?.data ?? response;
+}
 
 function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
     const [formData, setFormData] = useState({
@@ -51,9 +63,11 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
             ]
           : [];
 
-    // Hide images marked for deletion from the preview.
     const visibleImages = existingImages.filter((image) => !imagesToDelete.includes(image.id));
 
+    const isImageActionBusy = loading || updatingPrimaryId !== null;
+
+    // Update form fields.
     const handleChange = (event) => {
         const { name, value, type, checked } = event.target;
 
@@ -63,14 +77,11 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
         }));
     };
 
-    // Validate and select images.
+    // Add new images.
     const handleImageChange = (event) => {
         const files = Array.from(event.target.files || []);
-        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-        const validFiles = files.filter(
-            (file) => validTypes.includes(file.type) && file.size <= 5 * 1024 * 1024,
-        );
+        const validFiles = files.filter(isValidImage);
 
         if (validFiles.length !== files.length) {
             setError('Only JPEG, PNG, and WebP images up to 5 MB are allowed.');
@@ -83,6 +94,8 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
         event.target.value = '';
     };
 
+    // Remove newly selected image.
+    // ProductImagePreview renders the Remove button.
     const removeSelectedImage = (fileToRemove) => {
         setSelectedFiles((previous) => previous.filter((file) => file !== fileToRemove));
     };
@@ -108,9 +121,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
 
         if (!file) return;
 
-        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
-
-        if (!validTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        if (!isValidImage(file)) {
             setError('Only JPEG, PNG, and WebP images up to 5 MB are allowed.');
             return;
         }
@@ -123,11 +134,12 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
         ]);
     };
 
+    // Cancel a pending replacement.
     const removeReplacement = (imageId) => {
         setReplacementFiles((previous) => previous.filter((item) => item.image.id !== imageId));
     };
 
-    // Set primary image.
+    // Set primary image immediately.
     const handleSetPrimary = async (image) => {
         if (!savedProduct?.id || !image.id) return;
 
@@ -151,7 +163,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
         }
     };
 
-    // Save product, replacements, additions, and deletions.
+    // Save product and process image operations.
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError('');
@@ -178,16 +190,16 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                 sku: formData.sku.trim() || null,
             };
 
-            // Save product first.
+            // 1. Save product first.
             let currentProduct = savedProduct;
 
-            if (!currentProduct || isEditing) {
-                const updatedProduct = await onSubmit(productData);
+            const updatedProduct = await onSubmit(productData);
 
+            if (updatedProduct) {
                 currentProduct = {
                     ...currentProduct,
                     ...updatedProduct,
-                    images: updatedProduct?.images ?? currentProduct?.images ?? [],
+                    images: updatedProduct.images ?? currentProduct?.images ?? [],
                 };
 
                 setSavedProduct(currentProduct);
@@ -200,11 +212,15 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
             const productId = currentProduct.id;
             const originalImages = currentProduct.images || [];
 
-            const replacementImageIds = replacementFiles.map((item) => item.image.id);
-
             const deletedIds = new Set(imagesToDelete);
 
-            // 1. Upload replacements first.
+            const replacementImageIds = replacementFiles.map((item) => item.image.id);
+
+            // Track uploaded images for primary-image selection.
+            const uploadedReplacements = [];
+            const uploadedNewImages = [];
+
+            // 2. Upload replacement images first.
             for (const { image, file } of replacementFiles) {
                 const response = await uploadProductImage(productId, file, {
                     altText: image.alt_text || `${currentProduct.name} image`,
@@ -212,76 +228,95 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                     isPrimary: false,
                 });
 
-                const newImage = response?.image ?? response?.data?.image ?? response?.data ?? response;
+                const newImage = getUploadedImage(response);
 
                 if (!newImage?.id) {
                     throw new Error('Replacement uploaded, but its ID was not returned.');
                 }
 
-                // Preserve primary status if replacing the primary image.
-                if (image.is_primary) {
-                    await setPrimaryProductImage(productId, newImage.id);
-                }
+                uploadedReplacements.push({
+                    image: newImage,
+                    replaces: image,
+                });
 
-                // Delete original only after replacement succeeds.
+                // Delete original only after successful replacement upload.
                 await deleteProductImage(productId, image.id);
             }
 
-            // 2. Upload newly added images.
-            const remainingImages = originalImages.filter(
-                (image) => !deletedIds.has(image.id) && !replacementImageIds.includes(image.id),
-            );
-
-            let uploadedCount = 0;
-
-            for (const file of [...selectedFiles]) {
-                const imageOrder = remainingImages.length + replacementFiles.length + uploadedCount;
-
-                await uploadProductImage(productId, file, {
-                    altText: `${currentProduct.name} image ${imageOrder + 1}`,
-                    sortOrder: imageOrder,
-                    isPrimary:
-                        originalImages.length === 0 &&
-                        replacementFiles.length === 0 &&
-                        uploadedCount === 0,
-                });
-
-                uploadedCount++;
-
-                setSelectedFiles((previous) =>
-                    previous.filter((selectedFile) => selectedFile !== file),
-                );
-            }
-
-            // 3. If the primary image is being deleted,
-            // assign another remaining image as primary first.
-            const primaryImage = originalImages.find((image) => image.is_primary);
-
-            const primaryIsBeingRemoved =
-                primaryImage &&
-                (deletedIds.has(primaryImage.id) || replacementImageIds.includes(primaryImage.id));
-
-            if (primaryIsBeingRemoved && deletedIds.has(primaryImage.id)) {
-                const nextPrimary = originalImages.find(
-                    (image) =>
-                        image.id !== primaryImage.id &&
-                        !deletedIds.has(image.id) &&
-                        !replacementImageIds.includes(image.id),
-                );
-
-                if (nextPrimary) {
-                    await setPrimaryProductImage(productId, nextPrimary.id);
-                }
-            }
-
-            // 4. Delete images marked for removal.
+            // 3. Delete images explicitly marked for removal.
             for (const imageId of imagesToDelete) {
                 await deleteProductImage(productId, imageId);
             }
 
+            // 4. Determine remaining existing images.
+            const remainingImages = originalImages.filter(
+                (image) => !deletedIds.has(image.id) && !replacementImageIds.includes(image.id),
+            );
+
+            // 5. Upload newly selected images.
+            for (let index = 0; index < selectedFiles.length; index++) {
+                const file = selectedFiles[index];
+
+                const imageOrder = remainingImages.length + uploadedReplacements.length + index;
+
+                const response = await uploadProductImage(productId, file, {
+                    altText: `${currentProduct.name} image ${imageOrder + 1}`,
+                    sortOrder: imageOrder,
+                    isPrimary: false,
+                });
+
+                const newImage = getUploadedImage(response);
+
+                if (!newImage?.id) {
+                    throw new Error('Image uploaded, but its ID was not returned.');
+                }
+
+                uploadedNewImages.push(newImage);
+            }
+
+            // 6. Determine which image should remain primary.
+            const originalPrimary = originalImages.find((image) => image.is_primary);
+
+            const primaryWasReplaced = uploadedReplacements.find(
+                (item) => item.replaces.id === originalPrimary?.id,
+            );
+
+            const primaryWasDeleted = originalPrimary && deletedIds.has(originalPrimary.id);
+
+            const primaryStillExists =
+                originalPrimary &&
+                !primaryWasDeleted &&
+                !replacementImageIds.includes(originalPrimary.id);
+
+            let nextPrimaryId = null;
+
+            if (primaryWasReplaced) {
+                nextPrimaryId = primaryWasReplaced.image.id;
+            } else if (primaryStillExists) {
+                nextPrimaryId = originalPrimary.id;
+            } else {
+                nextPrimaryId =
+                    remainingImages[0]?.id ??
+                    uploadedReplacements[0]?.image.id ??
+                    uploadedNewImages[0]?.id ??
+                    null;
+            }
+
+            // 7. Apply primary image if one is available.
+            if (nextPrimaryId) {
+                const primaryAlreadySet = primaryWasReplaced || primaryStillExists;
+
+                if (!primaryAlreadySet) {
+                    await setPrimaryProductImage(productId, nextPrimaryId);
+                }
+            }
+
+            // 8. Clear pending image operations.
             setImagesToDelete([]);
             setReplacementFiles([]);
+            setSelectedFiles([]);
 
+            // Close dialog after successful submission.
             if (onCancel) {
                 await onCancel();
             }
@@ -291,8 +326,6 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
             setLoading(false);
         }
     };
-
-    const isImageActionBusy = loading || updatingPrimaryId !== null;
 
     return (
         <dialog
@@ -310,7 +343,9 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* Add new images */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="product-images">Add Product Images</label>
+
                             <small>JPEG, PNG, or WebP. Maximum 5 MB per image.</small>
+
                             <input
                                 id="product-images"
                                 type="file"
@@ -324,6 +359,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* Product name */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="name">Product Name *</label>
+
                             <input
                                 id="name"
                                 name="name"
@@ -336,6 +372,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* Category */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="category_id">Category *</label>
+
                             <select
                                 id="category_id"
                                 name="category_id"
@@ -355,6 +392,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* Price */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="price">Price *</label>
+
                             <input
                                 id="price"
                                 name="price"
@@ -370,6 +408,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* Description */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="description">Description</label>
+
                             <textarea
                                 id="description"
                                 name="description"
@@ -381,6 +420,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {/* SKU */}
                         <div className={styles.labelAndInput}>
                             <label htmlFor="sku">SKU</label>
+
                             <input id="sku" name="sku" value={formData.sku} onChange={handleChange} />
                         </div>
 
@@ -403,14 +443,18 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {selectedFiles.length > 0 && (
                             <div className={styles.newImagesSection}>
                                 <p>New Images</p>
+
                                 <div className={styles.imagePreviews}>
                                     {selectedFiles.map((file) => (
-                                        <ProductImagePreview
-                                            key={`${file.name}-${file.lastModified}`}
-                                            file={file}
-                                            onRemove={() => removeSelectedImage(file)}
-                                            disabled={loading}
-                                        />
+                                        <div
+                                            key={`${file.name}-${file.lastModified}-${file.size}`}
+                                            className={styles.existingImageWrapper}>
+                                            <ProductImagePreview
+                                                file={file}
+                                                onRemove={() => removeSelectedImage(file)}
+                                                disabled={isImageActionBusy}
+                                            />
+                                        </div>
                                     ))}
                                 </div>
                             </div>
@@ -420,6 +464,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         {existingImages.length > 0 && (
                             <div className={styles.existingImagesSection}>
                                 <p>Uploaded Images</p>
+
                                 <div className={styles.imagePreviews}>
                                     {visibleImages.map((image, index) => {
                                         const replacement = replacementFiles.find(
@@ -442,7 +487,7 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                                                             src={image.image_url}
                                                             alt={
                                                                 image.alt_text ||
-                                                                `${product?.name || savedProduct?.name} image ${index + 1}`
+                                                                `${savedProduct?.name || product?.name} image ${index + 1}`
                                                             }
                                                         />
                                                     )}
@@ -454,44 +499,50 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                                                     )}
                                                 </div>
 
-                                                <div className={styles.imageActions}>
-                                                    {image.id && (
-                                                        <>
-                                                            {!image.is_primary && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        handleSetPrimary(image)
-                                                                    }
-                                                                    disabled={isImageActionBusy}>
-                                                                    {updatingPrimaryId === image.id
-                                                                        ? 'Updating...'
-                                                                        : 'Primary'}
-                                                                </button>
-                                                            )}
+                                                {/* Actions for existing uploaded images */}
+                                                {image.id && (
+                                                    <div className={styles.imageActions}>
+                                                        {!replacement && (
+                                                            <>
+                                                                {!image.is_primary && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleSetPrimary(image)
+                                                                        }
+                                                                        disabled={isImageActionBusy}>
+                                                                        {updatingPrimaryId === image.id
+                                                                            ? 'Updating...'
+                                                                            : 'Primary'}
+                                                                    </button>
+                                                                )}
 
-                                                            <label className={styles.replaceButton}>
-                                                                Replace
-                                                                <input
-                                                                    type="file"
-                                                                    accept="image/jpeg,image/png,image/webp"
-                                                                    onChange={(event) =>
-                                                                        handleReplaceImage(event, image)
-                                                                    }
-                                                                    disabled={isImageActionBusy}
-                                                                />
-                                                            </label>
+                                                                <label className={styles.replaceButton}>
+                                                                    Replace
+                                                                    <input
+                                                                        type="file"
+                                                                        accept="image/jpeg,image/png,image/webp"
+                                                                        onChange={(event) =>
+                                                                            handleReplaceImage(
+                                                                                event,
+                                                                                image,
+                                                                            )
+                                                                        }
+                                                                        disabled={isImageActionBusy}
+                                                                    />
+                                                                </label>
+                                                            </>
+                                                        )}
 
-                                                            <button
-                                                                className={styles.imageButton}
-                                                                type="button"
-                                                                onClick={() => handleDeleteImage(image)}
-                                                                disabled={isImageActionBusy}>
-                                                                Remove
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
+                                                        <button
+                                                            className={styles.imageButton}
+                                                            type="button"
+                                                            onClick={() => handleDeleteImage(image)}
+                                                            disabled={isImageActionBusy}>
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         );
                                     })}
@@ -500,14 +551,15 @@ function ProductForm({ categories = [], product = null, onSubmit, onCancel }) {
                         )}
                     </div>
                 </div>
-                {/* Actions */}
+
+                {/* Form actions */}
                 <div className={styles.formActions}>
                     <button type="submit" disabled={isImageActionBusy}>
                         {loading ? loadingLabel : submitLabel}
                     </button>
 
                     {onCancel && (
-                        <button type="button" onClick={onCancel} disabled={isImageActionBusy}>
+                        <button type="button" onClick={handleCancel} disabled={isImageActionBusy}>
                             Cancel
                         </button>
                     )}

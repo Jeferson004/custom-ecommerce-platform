@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
-import styles from './productForm.module.scss'
+import styles from './productImagePreview.module.scss';
 
-function ProductImagePreview({ file, onRemove, disabled }) {
-    const imageRef = useRef(null);
+function ProductImagePreview({ file, onRemove, disabled = false }) {
     const previewUrlRef = useRef(null);
 
     const setImageRef = useCallback(
@@ -11,8 +10,6 @@ function ProductImagePreview({ file, onRemove, disabled }) {
                 URL.revokeObjectURL(previewUrlRef.current);
                 previewUrlRef.current = null;
             }
-
-            imageRef.current = element;
 
             if (element && file) {
                 const url = URL.createObjectURL(file);
@@ -33,12 +30,18 @@ function ProductImagePreview({ file, onRemove, disabled }) {
     }, []);
 
     return (
-        <div>
-            <img ref={setImageRef} alt={file.name} width="100" />
+        <div className={styles.wrapper}>
+            <div className={styles.image}>
+                <img ref={setImageRef} alt={file?.name || 'Product image preview'} />
+            </div>
 
-            <button className={styles.imageButton} type="button" onClick={onRemove} disabled={disabled}>
-                Remove
-            </button>
+            {onRemove && (
+                <div className={styles.actions}>
+                    <button type="button" onClick={onRemove} disabled={disabled}>
+                        Remove
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
