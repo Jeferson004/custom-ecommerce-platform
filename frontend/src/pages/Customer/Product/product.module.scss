@@ -2,7 +2,7 @@
 @use '../../../styles/mixins' as mix;
 
 .productContainer {
-    @include mix.customer-section-1;
+    @include mix.customer-section-2;
 }
 
 // .header {
@@ -59,10 +59,6 @@
 
 // Tablet: 768px and above
 @media (min-width: 768px) {
-    .productContainer {
-        padding-block: 40px;
-    }
-
     .productGrid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         row-gap: 32px;

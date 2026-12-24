@@ -92,132 +92,143 @@ function Cart() {
     }
 
     return (
-        <section className={styles.cartSection}>
-            <h2>Cart</h2>
+        <>
+            {/* ========== Cart items ========== */}
+            <section className={styles.cartSection}>
+                <h2>Cart</h2>
 
-            {syncError && (
-                <div role="alert" className={styles.error}>
-                    <p>{syncError}</p>
+                {/* ========== Messages and states ========== */}
+                {syncError && (
+                    <div role="alert" className={styles.error}>
+                        <p>{syncError}</p>
 
-                    <button type="button" onClick={retrySync}>
-                        Retry synchronization
-                    </button>
-                </div>
-            )}
-
-            {error && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
-
-            {items.length === 0 ? (
-                <section className={styles.emptyCart}>
-                    <p>Your cart is empty</p>
-
-                    <Link to="/products">Browse products</Link>
-                </section>
-            ) : (
-                <>
-                    <div className={styles.cartItems}>
-                        {items.map((item) => {
-                            const productId = item.product_id;
-                            const quantity = Number(item.quantity);
-
-                            const subtotalValue = Number(item.price) * quantity;
-
-                            return (
-                                <article className={styles.cartItem} key={productId}>
-                                    <div className={styles.itemInfo}>
-                                        <p>{item.name}</p>
-                                        <p>Unit price: {formatPrice(item.price)}</p>
-                                        <p>Subtotal: {formatPrice(item.subtotal ?? subtotalValue)}</p>
-                                    </div>
-
-                                    <div className={styles.itemActions}>
-                                        <div className={styles.quantityControl}>
-                                            <button
-                                                type="button"
-                                                aria-label={`Decrease quantity of ${item.name}`}
-                                                disabled={
-                                                    quantity <= 1 ||
-                                                    updatingId !== null ||
-                                                    clearing ||
-                                                    Boolean(syncError)
-                                                }
-                                                onClick={() =>
-                                                    handleQuantityChange(item, quantity - 1)
-                                                }>
-                                                <img src={MinusIcon} alt="Add" />
-                                            </button>
-
-                                            <span aria-live="polite">{quantity}</span>
-
-                                            <button
-                                                type="button"
-                                                aria-label={`Increase quantity of ${item.name}`}
-                                                disabled={
-                                                    updatingId !== null ||
-                                                    clearing ||
-                                                    Boolean(syncError)
-                                                }
-                                                onClick={() =>
-                                                    handleQuantityChange(item, quantity + 1)
-                                                }>
-                                                <img src={PlusIcon} alt="Subtract" />
-                                            </button>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            className={styles.removeButton}
-                                            disabled={
-                                                updatingId !== null || clearing || Boolean(syncError)
-                                            }
-                                            onClick={() => handleRemove(productId)}>
-                                            Remove
-                                        </button>
-                                    </div>
-                                </article>
-                            );
-                        })}
-                    </div>
-                    <div className={styles.cartSummary}>
-                        <p>
-                            <span>Items:</span>
-                            <strong>{cartCount}</strong>
-                        </p>
-
-                        <p>
-                            <span>Subtotal:</span>
-                            <strong>{formatPrice(subtotal)}</strong>
-                        </p>
-                    </div>
-
-                    <div className={styles.checkoutAndClearButtons}>
-                        <Link
-                            to="/customer/checkout"
-                            className={styles.checkoutButton}
-                            aria-disabled={Boolean(syncError)}
-                            onClick={(event) => {
-                                if (syncError) {
-                                    event.preventDefault();
-                                }
-                            }}>
-                            Checkout
-                        </Link>
-
-                        <button
-                            type="button"
-                            className={styles.clearButton}
-                            disabled={clearing || updatingId !== null || Boolean(syncError)}
-                            onClick={handleClearCart}>
-                            {clearing ? 'Clearing...' : 'Clear Cart'}
+                        <button type="button" onClick={retrySync}>
+                            Retry synchronization
                         </button>
                     </div>
-                </>
-            )}
-        </section>
+                )}
+
+                {error && (
+                    <p role="alert" className={styles.error}>
+                        {error}
+                    </p>
+                )}
+
+                {/* ========== Cart items ========== */}
+                {items.length === 0 ? (
+                    <div className={styles.emptyCart}>
+                        <p>Your cart is empty</p>
+
+                        <Link to="/products">Browse products</Link>
+                    </div>
+                ) : (
+                    <>
+                        <div className={styles.cartItems}>
+                            {items.map((item) => {
+                                const productId = item.product_id;
+                                const quantity = Number(item.quantity);
+                                const subtotalValue = Number(item.price) * quantity;
+
+                                return (
+                                    <article className={styles.cartItem} key={productId}>
+                                        <div className={styles.itemInfo}>
+                                            <p>{item.name}</p>
+                                            <p>Unit price: {formatPrice(item.price)}</p>
+                                            <p>
+                                                Subtotal: {formatPrice(item.subtotal ?? subtotalValue)}
+                                            </p>
+                                        </div>
+
+                                        <div className={styles.itemActions}>
+                                            <div className={styles.quantityControl}>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Decrease quantity of ${item.name}`}
+                                                    disabled={
+                                                        quantity <= 1 ||
+                                                        updatingId !== null ||
+                                                        clearing ||
+                                                        Boolean(syncError)
+                                                    }
+                                                    onClick={() =>
+                                                        handleQuantityChange(item, quantity - 1)
+                                                    }>
+                                                    <img src={MinusIcon} alt="Add" />
+                                                </button>
+
+                                                <span aria-live="polite">{quantity}</span>
+
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Increase quantity of ${item.name}`}
+                                                    disabled={
+                                                        updatingId !== null ||
+                                                        clearing ||
+                                                        Boolean(syncError)
+                                                    }
+                                                    onClick={() =>
+                                                        handleQuantityChange(item, quantity + 1)
+                                                    }>
+                                                    <img src={PlusIcon} alt="Subtract" />
+                                                </button>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                className={styles.removeButton}
+                                                disabled={
+                                                    updatingId !== null ||
+                                                    clearing ||
+                                                    Boolean(syncError)
+                                                }
+                                                onClick={() => handleRemove(productId)}>
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+
+                        {/* ========== Cart summary ========== */}
+                        <div className={styles.cartSummary}>
+                            <p>
+                                <span>Items:</span>
+                                <strong>{cartCount}</strong>
+                            </p>
+
+                            <p>
+                                <span>Subtotal:</span>
+                                <strong>{formatPrice(subtotal)}</strong>
+                            </p>
+                        </div>
+
+                        {/* ========== Checkout and clear buttons ========== */}
+                        <div className={styles.checkoutAndClearButtons}>
+                            <Link
+                                to="/customer/checkout"
+                                className={styles.checkoutButton}
+                                aria-disabled={Boolean(syncError)}
+                                onClick={(event) => {
+                                    if (syncError) {
+                                        event.preventDefault();
+                                    }
+                                }}>
+                                Checkout
+                            </Link>
+
+                            <button
+                                type="button"
+                                className={styles.clearButton}
+                                disabled={clearing || updatingId !== null || Boolean(syncError)}
+                                onClick={handleClearCart}>
+                                {clearing ? 'Clearing...' : 'Clear Cart'}
+                            </button>
+                        </div>
+                    </>
+                )}
+            </section>
+        </>
     );
 }
 

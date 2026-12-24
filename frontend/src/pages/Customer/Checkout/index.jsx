@@ -220,160 +220,168 @@ function Checkout() {
         );
     }
 
-    // 9. Checkout UI
     return (
-        <div className={styles.checkoutContainer}>
-            <h1>Checkout</h1>
+        <>
+            {/* ========== Checkout container ========== */}
+            <div className={styles.checkoutContainer}>
+                <h1>Checkout</h1>
 
-            {error && (
-                <p className={styles.error} role="alert">
-                    {error}
-                </p>
-            )}
-
-            <div className={styles.layout}>
-                <form onSubmit={handlePlaceOrder} className={styles.form}>
-                    {paymentSession ? (
-                        <PaymentForm
-                            componentsSdkKey={paymentSession.componentsSdkKey}
-                            paymentId={paymentSession.paymentId}
-                            onPaymentVerified={handlePaymentVerified}
-                        />
-                    ) : (
-                        <>
-                            {/* Shipping address */}
-                            <section className={styles.section}>
-                                <h2>Shipping address</h2>
-
-                                {addresses.length === 0 ? (
-                                    <p>
-                                        You need a saved address before placing an order.{' '}
-                                        <Link to="/customer/address">Add an address</Link>
-                                    </p>
-                                ) : (
-                                    <>
-                                        <label htmlFor="shippingAddress">Select shipping address</label>
-
-                                        <select
-                                            id="shippingAddress"
-                                            value={shippingAddressId}
-                                            onChange={(event) =>
-                                                setShippingAddressId(event.target.value)
-                                            }
-                                            required>
-                                            <option value="">Choose an address</option>
-
-                                            {addresses.map((address) => (
-                                                <option key={address.id} value={String(address.id)}>
-                                                    {address.label || 'Address'} —{' '}
-                                                    {getAddressLabel(address)}
-                                                    {address.is_default ? ' (Default)' : ''}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </>
-                                )}
-                            </section>
-
-                            {/* Billing address */}
-                            <section className={styles.section}>
-                                <h2>Billing address</h2>
-
-                                <label className={styles.checkboxLabel}>
-                                    <input
-                                        type="checkbox"
-                                        checked={sameBillingAddress}
-                                        onChange={(event) =>
-                                            setSameBillingAddress(event.target.checked)
-                                        }
-                                    />
-                                    Use the shipping address as the billing address
-                                </label>
-
-                                {!sameBillingAddress && (
-                                    <>
-                                        <label htmlFor="billingAddress">Select billing address</label>
-
-                                        <select
-                                            id="billingAddress"
-                                            value={billingAddressId}
-                                            onChange={(event) =>
-                                                setBillingAddressId(event.target.value)
-                                            }
-                                            required>
-                                            <option value="">Choose an address</option>
-
-                                            {addresses.map((address) => (
-                                                <option key={address.id} value={String(address.id)}>
-                                                    {address.label || 'Address'} —{' '}
-                                                    {getAddressLabel(address)}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </>
-                                )}
-
-                                {addresses.length === 0 && <p>Add an address before continuing.</p>}
-                            </section>
-
-                            <button
-                                type="submit"
-                                className={styles.placeOrderButton}
-                                disabled={
-                                    isSubmitting ||
-                                    addresses.length === 0 ||
-                                    !shippingAddressId ||
-                                    (!sameBillingAddress && !billingAddressId)
-                                }>
-                                {isSubmitting
-                                    ? 'Creating payment...'
-                                    : createdOrder
-                                      ? 'Retry payment setup'
-                                      : 'Place order'}
-                            </button>
-                        </>
-                    )}
-                </form>
-
-                {/* Order summary */}
-                <aside className={styles.summary}>
-                    <h2>Order summary</h2>
-
-                    <ul className={styles.itemList}>
-                        {items.map((item) => {
-                            const itemSubtotal =
-                                item.subtotal != null
-                                    ? Number(item.subtotal)
-                                    : Number(item.price) * Number(item.quantity);
-
-                            return (
-                                <li key={item.product_id}>
-                                    <div>
-                                        <strong>{item.name}</strong>
-
-                                        <p>
-                                            {formatPrice(item.price)} × {item.quantity}
-                                        </p>
-                                    </div>
-
-                                    <span>{formatPrice(itemSubtotal)}</span>
-                                </li>
-                            );
-                        })}
-                    </ul>
-
-                    <div className={styles.total}>
-                        <span>Estimated total</span>
-                        <strong>{formatPrice(total)}</strong>
-                    </div>
-
-                    <p className={styles.note}>
-                        The server verifies product prices and stock when creating your order. The final
-                        order total comes from the server.
+                {/* ========== Messages and states ========== */}
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
                     </p>
-                </aside>
+                )}
+
+                {/* ========== Checkout layout ========== */}
+                <div className={styles.layout}>
+                    <form onSubmit={handlePlaceOrder} className={styles.form}>
+                        {paymentSession ? (
+                            <PaymentForm
+                                componentsSdkKey={paymentSession.componentsSdkKey}
+                                paymentId={paymentSession.paymentId}
+                                onPaymentVerified={handlePaymentVerified}
+                            />
+                        ) : (
+                            <>
+                                {/* ========== Shipping address ========== */}
+                                <section className={styles.section}>
+                                    <h2>Shipping address</h2>
+
+                                    {addresses.length === 0 ? (
+                                        <p>
+                                            You need a saved address before placing an order.{' '}
+                                            <Link to="/customer/address">Add an address</Link>
+                                        </p>
+                                    ) : (
+                                        <>
+                                            <label htmlFor="shippingAddress">
+                                                Select shipping address
+                                            </label>
+
+                                            <select
+                                                id="shippingAddress"
+                                                value={shippingAddressId}
+                                                onChange={(event) =>
+                                                    setShippingAddressId(event.target.value)
+                                                }
+                                                required>
+                                                <option value="">Choose an address</option>
+
+                                                {addresses.map((address) => (
+                                                    <option key={address.id} value={String(address.id)}>
+                                                        {address.label || 'Address'} —{' '}
+                                                        {getAddressLabel(address)}
+                                                        {address.is_default ? ' (Default)' : ''}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </>
+                                    )}
+                                </section>
+
+                                {/* ========== Billing address ========== */}
+                                <section className={styles.section}>
+                                    <h2>Billing address</h2>
+
+                                    <label className={styles.checkboxLabel}>
+                                        <input
+                                            type="checkbox"
+                                            checked={sameBillingAddress}
+                                            onChange={(event) =>
+                                                setSameBillingAddress(event.target.checked)
+                                            }
+                                        />
+                                        Use the shipping address as the billing address
+                                    </label>
+
+                                    {!sameBillingAddress && (
+                                        <>
+                                            <label htmlFor="billingAddress">
+                                                Select billing address
+                                            </label>
+
+                                            <select
+                                                id="billingAddress"
+                                                value={billingAddressId}
+                                                onChange={(event) =>
+                                                    setBillingAddressId(event.target.value)
+                                                }
+                                                required>
+                                                <option value="">Choose an address</option>
+
+                                                {addresses.map((address) => (
+                                                    <option key={address.id} value={String(address.id)}>
+                                                        {address.label || 'Address'} —{' '}
+                                                        {getAddressLabel(address)}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </>
+                                    )}
+
+                                    {addresses.length === 0 && <p>Add an address before continuing.</p>}
+                                </section>
+
+                                <button
+                                    type="submit"
+                                    className={styles.placeOrderButton}
+                                    disabled={
+                                        isSubmitting ||
+                                        addresses.length === 0 ||
+                                        !shippingAddressId ||
+                                        (!sameBillingAddress && !billingAddressId)
+                                    }>
+                                    {isSubmitting
+                                        ? 'Creating payment...'
+                                        : createdOrder
+                                          ? 'Retry payment setup'
+                                          : 'Place order'}
+                                </button>
+                            </>
+                        )}
+                    </form>
+
+                    {/* ========== Order summary ========== */}
+                    <aside className={styles.summary}>
+                        <h2>Order summary</h2>
+
+                        <ul className={styles.itemList}>
+                            {items.map((item) => {
+                                const itemSubtotal =
+                                    item.subtotal != null
+                                        ? Number(item.subtotal)
+                                        : Number(item.price) * Number(item.quantity);
+
+                                return (
+                                    <li key={item.product_id}>
+                                        <div>
+                                            <strong>{item.name}</strong>
+
+                                            <p>
+                                                {formatPrice(item.price)} × {item.quantity}
+                                            </p>
+                                        </div>
+
+                                        <span>{formatPrice(itemSubtotal)}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+
+                        <div className={styles.total}>
+                            <span>Estimated total</span>
+                            <strong>{formatPrice(total)}</strong>
+                        </div>
+
+                        <p className={styles.note}>
+                            The server verifies product prices and stock when creating your order. The
+                            final order total comes from the server.
+                        </p>
+                    </aside>
+                </div>
             </div>
-        </div>
+        </>
     );
 }
 

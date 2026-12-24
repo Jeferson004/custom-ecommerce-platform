@@ -25,57 +25,54 @@ function Payment() {
     // Navigation state is required to initialize the Xendit component.
     if (!componentsSdkKey || !orderId) {
         return (
-            <div className={styles.paymentContainer}>
+            <section className={styles.paymentSection}>
                 <h1>Payment session unavailable</h1>
-
                 <p>
                     The payment session information is missing. Please return to checkout and try again.
                 </p>
 
                 <Link to="/customer/checkout">Return to checkout</Link>
-            </div>
+            </section>
         );
     }
 
     if (verifiedPayment) {
         return (
-            <div className={styles.paymentContainer}>
-                <section className={styles.confirmation} aria-live="polite">
+            <>
+                <section className={styles.confirmationSection} aria-live="polite">
                     <h1>Payment successful!</h1>
-
                     <p>Your payment has been verified successfully.</p>
-
                     <p>
                         Order number: <strong>{orderId}</strong>
                     </p>
-
                     <p>
                         Payment status: <strong>{verifiedPayment.status}</strong>
                     </p>
 
                     <Link to={`/customer/orders/${orderId}`}>View order</Link>
                 </section>
-            </div>
+            </>
         );
     }
 
     return (
-        <div className={styles.paymentContainer}>
-            <h1>Complete your payment</h1>
+        <>
+            <section className={styles.paymentSection}>
+                <h1>Complete your payment</h1>
+                <p>Order number: {orderId}</p>
 
-            <p>Order number: {orderId}</p>
+                <PaymentForm
+                    key={paymentId}
+                    componentsSdkKey={componentsSdkKey}
+                    paymentId={paymentId}
+                    onPaymentVerified={handlePaymentVerified}
+                />
 
-            <PaymentForm
-                key={paymentId}
-                componentsSdkKey={componentsSdkKey}
-                paymentId={paymentId}
-                onPaymentVerified={handlePaymentVerified}
-            />
-
-            <Link to="/cart" className={styles.backLink}>
-                Return to cart
-            </Link>
-        </div>
+                <Link to="/cart" className={styles.backLink}>
+                    Return to cart
+                </Link>
+            </section>
+        </>
     );
 }
 

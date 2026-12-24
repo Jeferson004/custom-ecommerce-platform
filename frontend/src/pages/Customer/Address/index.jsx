@@ -212,232 +212,249 @@ export default function Address() {
     }
 
     return (
-        <div className={styles.addressContainer}>
-            <header className={styles.header}>
-                <div>
-                    <h1>My Addresses</h1>
-                    <p>Manage your delivery addresses.</p>
-                </div>
+        <>
+            {/* ========== Address container ========== */}
+            <div className={styles.addressContainer}>
+                {/* ========== Header ========== */}
+                <header className={styles.header}>
+                    <div>
+                        <h1>My Addresses</h1>
+                        <p>Manage your delivery addresses.</p>
+                    </div>
 
-                {!isFormOpen && (
-                    <button type="button" className={styles.primaryButton} onClick={openAddForm}>
-                        Add address
-                    </button>
+                    {!isFormOpen && (
+                        <button type="button" className={styles.primaryButton} onClick={openAddForm}>
+                            Add address
+                        </button>
+                    )}
+                </header>
+
+                {/* ========== Message and states ========== */}
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
+                    </p>
                 )}
-            </header>
 
-            {error && (
-                <p className={styles.error} role="alert">
-                    {error}
-                </p>
-            )}
+                {notice && (
+                    <p className={styles.notice} role="status">
+                        {notice}
+                    </p>
+                )}
 
-            {notice && (
-                <p className={styles.notice} role="status">
-                    {notice}
-                </p>
-            )}
+                {/* ========== Address form  section ========== */}
+                {isFormOpen && (
+                    <section className={styles.formSection}>
+                        <h2>{editingId !== null ? 'Edit address' : 'Add a new address'}</h2>
 
-            {isFormOpen && (
-                <section className={styles.formSection}>
-                    <h2>{editingId !== null ? 'Edit address' : 'Add a new address'}</h2>
+                        <form className={styles.form} onSubmit={handleSubmit}>
+                            <label>
+                                Address label
+                                <select
+                                    name="label"
+                                    value={form.label}
+                                    onChange={handleChange}
+                                    required>
+                                    <option value="Home">Home</option>
+                                    <option value="Work">Work</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </label>
 
-                    <form className={styles.form} onSubmit={handleSubmit}>
-                        <label>
-                            Address label
-                            <select name="label" value={form.label} onChange={handleChange} required>
-                                <option value="Home">Home</option>
-                                <option value="Work">Work</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </label>
+                            <label>
+                                Full name
+                                <input
+                                    name="full_name"
+                                    value={form.full_name}
+                                    onChange={handleChange}
+                                    autoComplete="name"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            Full name
-                            <input
-                                name="full_name"
-                                value={form.full_name}
-                                onChange={handleChange}
-                                autoComplete="name"
-                                required
-                            />
-                        </label>
+                            <label>
+                                Phone number
+                                <input
+                                    name="phone"
+                                    type="tel"
+                                    value={form.phone}
+                                    onChange={handleChange}
+                                    autoComplete="tel"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            Phone number
-                            <input
-                                name="phone"
-                                type="tel"
-                                value={form.phone}
-                                onChange={handleChange}
-                                autoComplete="tel"
-                                required
-                            />
-                        </label>
+                            <label>
+                                Address line 1
+                                <input
+                                    name="line1"
+                                    value={form.line1}
+                                    onChange={handleChange}
+                                    placeholder="House number, street, barangay"
+                                    autoComplete="address-line1"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            Address line 1
-                            <input
-                                name="line1"
-                                value={form.line1}
-                                onChange={handleChange}
-                                placeholder="House number, street, barangay"
-                                autoComplete="address-line1"
-                                required
-                            />
-                        </label>
+                            <label>
+                                Address line 2 (optional)
+                                <input
+                                    name="line2"
+                                    value={form.line2}
+                                    onChange={handleChange}
+                                    placeholder="Unit, building, floor"
+                                    autoComplete="address-line2"
+                                />
+                            </label>
 
-                        <label>
-                            Address line 2 (optional)
-                            <input
-                                name="line2"
-                                value={form.line2}
-                                onChange={handleChange}
-                                placeholder="Unit, building, floor"
-                                autoComplete="address-line2"
-                            />
-                        </label>
+                            <label>
+                                City / Municipality
+                                <input
+                                    name="city"
+                                    value={form.city}
+                                    onChange={handleChange}
+                                    autoComplete="address-level2"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            City / Municipality
-                            <input
-                                name="city"
-                                value={form.city}
-                                onChange={handleChange}
-                                autoComplete="address-level2"
-                                required
-                            />
-                        </label>
+                            <label>
+                                Postal code
+                                <input
+                                    name="postal_code"
+                                    value={form.postal_code}
+                                    onChange={handleChange}
+                                    autoComplete="postal-code"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            Postal code
-                            <input
-                                name="postal_code"
-                                value={form.postal_code}
-                                onChange={handleChange}
-                                autoComplete="postal-code"
-                                required
-                            />
-                        </label>
+                            <label>
+                                Country code
+                                <input
+                                    name="country"
+                                    value={form.country}
+                                    onChange={handleChange}
+                                    maxLength={2}
+                                    placeholder="PH"
+                                    required
+                                />
+                            </label>
 
-                        <label>
-                            Country code
-                            <input
-                                name="country"
-                                value={form.country}
-                                onChange={handleChange}
-                                maxLength={2}
-                                placeholder="PH"
-                                required
-                            />
-                        </label>
+                            <label className={styles.fullWidth}>
+                                Delivery instructions (optional)
+                                <textarea
+                                    name="delivery_instructions"
+                                    value={form.delivery_instructions}
+                                    onChange={handleChange}
+                                    placeholder="Landmarks or instructions for the courier"
+                                    rows={3}
+                                />
+                            </label>
 
-                        <label className={styles.fullWidth}>
-                            Delivery instructions (optional)
-                            <textarea
-                                name="delivery_instructions"
-                                value={form.delivery_instructions}
-                                onChange={handleChange}
-                                placeholder="Landmarks or instructions for the courier"
-                                rows={3}
-                            />
-                        </label>
+                            <label className={styles.checkboxLabel}>
+                                <input
+                                    type="checkbox"
+                                    name="is_default"
+                                    checked={form.is_default}
+                                    onChange={handleChange}
+                                />
+                                Set as my default address
+                            </label>
 
-                        <label className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                name="is_default"
-                                checked={form.is_default}
-                                onChange={handleChange}
-                            />
-                            Set as my default address
-                        </label>
+                            <div className={styles.formActions}>
+                                <button
+                                    type="button"
+                                    className={styles.secondaryButton}
+                                    onClick={closeForm}
+                                    disabled={isSaving}>
+                                    Cancel
+                                </button>
 
-                        <div className={styles.formActions}>
-                            <button
-                                type="button"
-                                className={styles.secondaryButton}
-                                onClick={closeForm}
-                                disabled={isSaving}>
-                                Cancel
-                            </button>
+                                <button
+                                    type="submit"
+                                    className={styles.primaryButton}
+                                    disabled={isSaving}>
+                                    {isSaving
+                                        ? 'Saving...'
+                                        : editingId !== null
+                                          ? 'Save changes'
+                                          : 'Add address'}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                )}
 
-                            <button type="submit" className={styles.primaryButton} disabled={isSaving}>
-                                {isSaving
-                                    ? 'Saving...'
-                                    : editingId !== null
-                                      ? 'Save changes'
-                                      : 'Add address'}
-                            </button>
-                        </div>
-                    </form>
-                </section>
-            )}
+                {/* ========== Empty Address list section ========== */}
+                {!isFormOpen && addresses.length === 0 && (
+                    <section className={styles.emptyState}>
+                        <h2>No saved addresses</h2>
+                        <p>Add an address so it's ready for checkout.</p>
+                        <button type="button" className={styles.primaryButton} onClick={openAddForm}>
+                            Add your first address
+                        </button>
+                    </section>
+                )}
 
-            {!isFormOpen && addresses.length === 0 && (
-                <section className={styles.emptyState}>
-                    <h2>No saved addresses</h2>
-                    <p>Add an address so it's ready for checkout.</p>
-                    <button type="button" className={styles.primaryButton} onClick={openAddForm}>
-                        Add your first address
-                    </button>
-                </section>
-            )}
+                {/* ========== Address list section ========== */}
+                {!isFormOpen && addresses.length > 0 && (
+                    <section className={styles.addressList}>
+                        {addresses.map((address) => (
+                            <article key={address.id} className={styles.addressCard}>
+                                <div className={styles.cardHeader}>
+                                    <div className={styles.addressTitle}>
+                                        <h2>{address.label}</h2>
 
-            {!isFormOpen && addresses.length > 0 && (
-                <section className={styles.addressList}>
-                    {addresses.map((address) => (
-                        <article key={address.id} className={styles.addressCard}>
-                            <div className={styles.cardHeader}>
-                                <div className={styles.addressTitle}>
-                                    <h2>{address.label}</h2>
+                                        {address.is_default && (
+                                            <span className={styles.defaultBadge}>Default</span>
+                                        )}
+                                    </div>
 
-                                    {address.is_default && (
-                                        <span className={styles.defaultBadge}>Default</span>
-                                    )}
+                                    <div className={styles.cardActions}>
+                                        <button
+                                            type="button"
+                                            className={styles.textButton}
+                                            onClick={() => openEditForm(address)}>
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className={styles.dangerButton}
+                                            onClick={() => handleDelete(address)}
+                                            disabled={activeActionId === address.id}>
+                                            Delete
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div className={styles.cardActions}>
+                                <p className={styles.name}>{address.full_name}</p>
+                                <p>{address.phone}</p>
+                                <p>{formatAddress(address)}</p>
+
+                                {address.delivery_instructions && (
+                                    <p className={styles.instructions}>
+                                        Instructions: {address.delivery_instructions}
+                                    </p>
+                                )}
+
+                                {!address.is_default && (
                                     <button
                                         type="button"
                                         className={styles.textButton}
-                                        onClick={() => openEditForm(address)}>
-                                        Edit
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className={styles.dangerButton}
-                                        onClick={() => handleDelete(address)}
+                                        onClick={() => handleSetDefault(address)}
                                         disabled={activeActionId === address.id}>
-                                        Delete
+                                        {activeActionId === address.id
+                                            ? 'Updating...'
+                                            : 'Set as default'}
                                     </button>
-                                </div>
-                            </div>
-
-                            <p className={styles.name}>{address.full_name}</p>
-                            <p>{address.phone}</p>
-                            <p>{formatAddress(address)}</p>
-
-                            {address.delivery_instructions && (
-                                <p className={styles.instructions}>
-                                    Instructions: {address.delivery_instructions}
-                                </p>
-                            )}
-
-                            {!address.is_default && (
-                                <button
-                                    type="button"
-                                    className={styles.textButton}
-                                    onClick={() => handleSetDefault(address)}
-                                    disabled={activeActionId === address.id}>
-                                    {activeActionId === address.id ? 'Updating...' : 'Set as default'}
-                                </button>
-                            )}
-                        </article>
-                    ))}
-                </section>
-            )}
-        </div>
+                                )}
+                            </article>
+                        ))}
+                    </section>
+                )}
+            </div>
+        </>
     );
 }

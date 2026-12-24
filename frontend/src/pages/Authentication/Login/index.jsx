@@ -89,81 +89,84 @@ function Login() {
     const message = error || authError;
 
     return (
-        <main className={styles.loginContainer}>
-            <div className={styles.headerAndDescription}>
-                <h1>Log in</h1>
-                <p>Sign in to access your shopping cart.</p>
-            </div>
-
-            <form onSubmit={handleSubmit} noValidate>
-                <div className={styles.labelAndInput}>
-                    <label htmlFor="email">Email</label>
-
-                    <input
-                        id="email"
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(event) => {
-                            setEmail(event.target.value);
-                            clearFieldError('email');
-                        }}
-                        aria-invalid={Boolean(fieldErrors.email)}
-                        aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                        required
-                    />
-
-                    {fieldErrors.email && (
-                        <p id="email-error" className={styles.error}>
-                            {fieldErrors.email}
-                        </p>
-                    )}
+        <>
+            {/* ========== Login section ========== */}
+            <section className={styles.loginSection}>
+                <div className={styles.headerAndDescription}>
+                    <h1>Log in</h1>
+                    <p>Sign in to access your shopping cart.</p>
                 </div>
 
-                <div className={styles.labelAndInput}>
-                    <label htmlFor="password">Password</label>
+                <form onSubmit={handleSubmit} noValidate>
+                    <div className={styles.labelAndInput}>
+                        <label htmlFor="email">Email</label>
 
-                    <input
-                        id="password"
-                        type="password"
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(event) => {
-                            setPassword(event.target.value);
-                            clearFieldError('password');
-                        }}
-                        aria-invalid={Boolean(fieldErrors.password)}
-                        aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                        required
-                    />
+                        <input
+                            id="email"
+                            type="email"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(event) => {
+                                setEmail(event.target.value);
+                                clearFieldError('email');
+                            }}
+                            aria-invalid={Boolean(fieldErrors.email)}
+                            aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                            required
+                        />
 
-                    {fieldErrors.password && (
-                        <p id="password-error" className={styles.error}>
-                            {fieldErrors.password}
+                        {fieldErrors.email && (
+                            <p id="email-error" className={styles.error}>
+                                {fieldErrors.email}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className={styles.labelAndInput}>
+                        <label htmlFor="password">Password</label>
+
+                        <input
+                            id="password"
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(event) => {
+                                setPassword(event.target.value);
+                                clearFieldError('password');
+                            }}
+                            aria-invalid={Boolean(fieldErrors.password)}
+                            aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+                            required
+                        />
+
+                        {fieldErrors.password && (
+                            <p id="password-error" className={styles.error}>
+                                {fieldErrors.password}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className={styles.buttonAndLink}>
+                        {message && (
+                            <p role="alert" className={styles.error}>
+                                {message}
+                            </p>
+                        )}
+
+                        <button type="submit" disabled={loading}>
+                            {loading ? 'Logging in...' : 'Log in'}
+                        </button>
+
+                        <p>
+                            Don't have an account?{' '}
+                            <Link to="/register" state={location.state}>
+                                Register
+                            </Link>
                         </p>
-                    )}
-                </div>
-
-                <div className={styles.buttonAndLink}>
-                    {message && (
-                        <p role="alert" className={styles.error}>
-                            {message}
-                        </p>
-                    )}
-
-                    <button type="submit" disabled={loading}>
-                        {loading ? 'Logging in...' : 'Log in'}
-                    </button>
-
-                    <p>
-                        Don't have an account?{' '}
-                        <Link to="/register" state={location.state}>
-                            Register
-                        </Link>
-                    </p>
-                </div>
-            </form>
-        </main>
+                    </div>
+                </form>
+            </section>
+        </>
     );
 }
 

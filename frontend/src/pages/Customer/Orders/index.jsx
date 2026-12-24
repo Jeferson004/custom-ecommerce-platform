@@ -84,15 +84,6 @@ function Orders() {
                                     {order.status || 'Unknown'}
                                 </span>
                             </div>
-
-                            {/* <div className={styles.orderFooter}>
-                                <div>
-                                    <span className={styles.totalLabel}>Order total</span>
-                                    <strong className={styles.total}>
-                                        {formatPrice(order.total_amount)}
-                                    </strong>
-                                </div>
-                            </div> */}
                         </Link>
                     ))}
                 </div>

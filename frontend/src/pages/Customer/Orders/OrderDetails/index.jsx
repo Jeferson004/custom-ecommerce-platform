@@ -104,84 +104,90 @@ function OrderDetails() {
     const canCancel = order.status === 'pending';
 
     return (
-        <div className={styles.ordersDetailsSection}>
-            <header className={styles.header}>
-                <div>
-                    <h1>Order #{order.id}</h1>
-                    <p>Placed on {formatDate(order.created_at)}</p>
-                </div>
-
-                <span
-                    className={`${styles.status} ${
-                        styles[`status_${String(order.status).toLowerCase()}`] || ''
-                    }`}>
-                    {order.status}
-                </span>
-            </header>
-
-            {error && (
-                <p className={styles.error} role="alert">
-                    {error}
-                </p>
-            )}
-
-            {message && (
-                <p className={styles.success} role="status">
-                    {message}
-                </p>
-            )}
-
-            <section className={styles.section}>
-                <h2>Items ordered</h2>
-
-                {items.length === 0 ? (
-                    <p>No order items were returned.</p>
-                ) : (
-                    <div className={styles.itemList}>
-                        {items.map((item) => (
-                            <article className={styles.item} key={item.id}>
-                                <div className={styles.itemInfo}>
-                                    <h3>{item.product_name}</h3>
-                                    <p>Product ID: {item.product_id}</p>
-                                    <p>Quantity: {item.quantity}</p>
-                                    <p>Unit price: {formatPrice(item.price)}</p>
-                                </div>
-
-                                <strong>{formatPrice(item.subtotal)}</strong>
-                            </article>
-                        ))}
+        <>
+            {/* ========== Order details container ========== */}
+            <div className={styles.ordersDetailsContainer}>
+                {/* ========== Header ========== */}
+                <header className={styles.header}>
+                    <div>
+                        <h1>Order #{order.id}</h1>
+                        <p>Placed on {formatDate(order.created_at)}</p>
                     </div>
+
+                    <span
+                        className={`${styles.status} ${
+                            styles[`status_${String(order.status).toLowerCase()}`] || ''
+                        }`}>
+                        {order.status}
+                    </span>
+                </header>
+
+                {/* ========== Message and state ========== */}
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
+                    </p>
                 )}
 
-                <div className={styles.totalRow}>
-                    <span>Order total</span>
-                    <strong>{formatPrice(order.total_amount)}</strong>
-                </div>
-            </section>
+                {message && (
+                    <p className={styles.success} role="status">
+                        {message}
+                    </p>
+                )}
 
-            <section className={styles.section}>
-                <h2>Delivery information</h2>
+                {/* ========== Order items section ========== */}
+                <section className={styles.section}>
+                    <h2>Items ordered</h2>
 
-                <dl className={styles.detailsList}>
-                    <div>
-                        <dt>Shipping address ID</dt>
-                        <dd>{order.shipping_address_id}</dd>
+                    {items.length === 0 ? (
+                        <p>No order items were returned.</p>
+                    ) : (
+                        <div className={styles.itemList}>
+                            {items.map((item) => (
+                                <article className={styles.item} key={item.id}>
+                                    <div className={styles.itemInfo}>
+                                        <h3>{item.product_name}</h3>
+                                        <p>Product ID: {item.product_id}</p>
+                                        <p>Quantity: {item.quantity}</p>
+                                        <p>Unit price: {formatPrice(item.price)}</p>
+                                    </div>
+
+                                    <strong>{formatPrice(item.subtotal)}</strong>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className={styles.totalRow}>
+                        <span>Order total</span>
+                        <strong>{formatPrice(order.total_amount)}</strong>
                     </div>
+                </section>
 
-                    <div>
-                        <dt>Billing address ID</dt>
-                        <dd>{order.billing_address_id}</dd>
-                    </div>
+                {/* ========== Delivery information section ========== */}
+                <section className={styles.section}>
+                    <h2>Delivery information</h2>
 
-                    <div>
-                        <dt>Last updated</dt>
-                        <dd>{formatDate(order.updated_at)}</dd>
-                    </div>
-                </dl>
-            </section>
+                    <dl className={styles.detailsList}>
+                        <div>
+                            <dt>Shipping address ID</dt>
+                            <dd>{order.shipping_address_id}</dd>
+                        </div>
 
-            {canCancel && (
-                <section className={styles.cancelSection}>
+                        <div>
+                            <dt>Billing address ID</dt>
+                            <dd>{order.billing_address_id}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Last updated</dt>
+                            <dd>{formatDate(order.updated_at)}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                {/* ========== Cancel button ========== */}
+                {canCancel && (
                     <button
                         type="button"
                         className={styles.cancelButton}
@@ -189,9 +195,9 @@ function OrderDetails() {
                         disabled={isCancelling}>
                         {isCancelling ? 'Cancelling...' : 'Cancel order'}
                     </button>
-                </section>
-            )}
-        </div>
+                )}
+            </div>
+        </>
     );
 }
 

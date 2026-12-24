@@ -164,117 +164,124 @@ function ProductDetails() {
     const otherProducts = products.filter((item) => String(item.id) !== String(product.id));
 
     return (
-        <div className={styles.productsContainer}>
-            {/* Product Preview Section */}
-            <section className={styles.productPreviewSection}>
-                <div className={styles.imageGallery}>
-                    <div className={styles.mainImageContainer}>
-                        {selectedImage ? (
-                            <img
-                                src={selectedImage.image_url}
-                                alt={selectedImage.alt_text || product.name}
-                                className={styles.mainImage}
-                            />
-                        ) : (
-                            <span className={styles.imageFallback}>No image available</span>
+        <>
+            {/* ========== Products container ========== */}
+            <div className={styles.productsContainer}>
+                
+                {/* ========== Product preview section ========== */}
+                <section className={styles.productPreviewSection}>
+                    <div className={styles.imageGallery}>
+                        <div className={styles.mainImageContainer}>
+                            {selectedImage ? (
+                                <img
+                                    src={selectedImage.image_url}
+                                    alt={selectedImage.alt_text || product.name}
+                                    className={styles.mainImage}
+                                />
+                            ) : (
+                                <span className={styles.imageFallback}>No image available</span>
+                            )}
+                        </div>
+
+                        {productImages.length > 1 && (
+                            <div className={styles.thumbnailList} aria-label="Product images">
+                                {productImages.map((image, index) => {
+                                    const isSelected = selectedImage?.image_url === image.image_url;
+
+                                    return (
+                                        <button
+                                            key={image.id ?? image.image_url}
+                                            type="button"
+                                            className={`${styles.thumbnailButton} ${
+                                                isSelected ? styles.selectedThumbnail : ''
+                                            }`}
+                                            onClick={() => setSelectedImageUrl(image.image_url)}
+                                            aria-label={`View product image ${index + 1}`}
+                                            aria-pressed={isSelected}>
+                                            <img
+                                                src={image.image_url}
+                                                alt=""
+                                                className={styles.thumbnailImage}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         )}
                     </div>
 
-                    {productImages.length > 1 && (
-                        <div className={styles.thumbnailList} aria-label="Product images">
-                            {productImages.map((image, index) => {
-                                const isSelected = selectedImage?.image_url === image.image_url;
+                    <div className={styles.productInfo}>
+                        <p className={styles.category}>{product.category_name || 'Uncategorized'}</p>
 
-                                return (
-                                    <button
-                                        key={image.id ?? image.image_url}
-                                        type="button"
-                                        className={`${styles.thumbnailButton} ${
-                                            isSelected ? styles.selectedThumbnail : ''
-                                        }`}
-                                        onClick={() => setSelectedImageUrl(image.image_url)}
-                                        aria-label={`View product image ${index + 1}`}
-                                        aria-pressed={isSelected}>
-                                        <img
-                                            src={image.image_url}
-                                            alt=""
-                                            className={styles.thumbnailImage}
-                                        />
-                                    </button>
-                                );
-                            })}
+                        <h1>{product.name}</h1>
+
+                        <p className={styles.price}>
+                            {Number.isFinite(price)
+                                ? `₱${price.toLocaleString('en-PH', {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                  })}`
+                                : 'Price unavailable'}
+                        </p>
+
+                        <p className={styles.description}>
+                            {product.description || 'No description available.'}
+                        </p>
+
+                        <p className={styles.stock}>
+                            {loadingInventory
+                                ? 'Checking stock...'
+                                : inventoryError
+                                  ? 'Stock unavailable'
+                                  : `Stock: ${stockQuantity}`}
+                        </p>
+
+                        <button
+                            className={
+                                isOutOfStock ? styles.addToCartDisabledButton : styles.addToCartButton
+                            }
+                            type="button"
+                            onClick={handleAddToCart}
+                            disabled={
+                                addingToCart ||
+                                loadingInventory ||
+                                Boolean(inventoryError) ||
+                                isOutOfStock
+                            }>
+                            {addingToCart ? 'Adding...' : isOutOfStock ? 'Out of stock' : 'Add to Cart'}
+                        </button>
+
+                        {cartMessage && <p role="status">{cartMessage}</p>}
+                        {cartError && <p role="alert">{cartError}</p>}
+                    </div>
+                </section>
+
+                {/* ========== Other products section ========== */}
+                <section className={styles.otherProductsSection}>
+                    {loadingProducts ? (
+                        <p role="status" className={styles.message}>
+                            Loading products...
+                        </p>
+                    ) : productsError ? (
+                        <p role="alert" className={styles.error}>
+                            Unable to load products: {productsError}
+                        </p>
+                    ) : otherProducts.length === 0 ? (
+                        <p className={styles.message}>No products found.</p>
+                    ) : (
+                        <div className={styles.productGrid}>
+                            {otherProducts.map((item) => (
+                                <ProductCard
+                                    key={item.id}
+                                    product={item}
+                                    stockQuantity={getStockQuantity(item.id)}
+                                />
+                            ))}
                         </div>
                     )}
-                </div>
-
-                <div className={styles.productInfo}>
-                    <p className={styles.category}>{product.category_name || 'Uncategorized'}</p>
-
-                    <h1>{product.name}</h1>
-
-                    <p className={styles.price}>
-                        {Number.isFinite(price)
-                            ? `₱${price.toLocaleString('en-PH', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                              })}`
-                            : 'Price unavailable'}
-                    </p>
-
-                    <p className={styles.description}>
-                        {product.description || 'No description available.'}
-                    </p>
-
-                    <p className={styles.stock}>
-                        {loadingInventory
-                            ? 'Checking stock...'
-                            : inventoryError
-                              ? 'Stock unavailable'
-                              : `Stock: ${stockQuantity}`}
-                    </p>
-
-                    <button
-                        className={
-                            isOutOfStock ? styles.addToCartDisabledButton : styles.addToCartButton
-                        }
-                        type="button"
-                        onClick={handleAddToCart}
-                        disabled={
-                            addingToCart || loadingInventory || Boolean(inventoryError) || isOutOfStock
-                        }>
-                        {addingToCart ? 'Adding...' : isOutOfStock ? 'Out of stock' : 'Add to Cart'}
-                    </button>
-
-                    {cartMessage && <p role="status">{cartMessage}</p>}
-                    {cartError && <p role="alert">{cartError}</p>}
-                </div>
-            </section>
-
-            {/* Other Products Section */}
-            <section className={styles.otherProductsSection}>
-                {loadingProducts ? (
-                    <p role="status" className={styles.message}>
-                        Loading products...
-                    </p>
-                ) : productsError ? (
-                    <p role="alert" className={styles.error}>
-                        Unable to load products: {productsError}
-                    </p>
-                ) : otherProducts.length === 0 ? (
-                    <p className={styles.message}>No products found.</p>
-                ) : (
-                    <div className={styles.productGrid}>
-                        {otherProducts.map((item) => (
-                            <ProductCard
-                                key={item.id}
-                                product={item}
-                                stockQuantity={getStockQuantity(item.id)}
-                            />
-                        ))}
-                    </div>
-                )}
-            </section>
-        </div>
+                </section>
+            </div>
+        </>
     );
 }
 

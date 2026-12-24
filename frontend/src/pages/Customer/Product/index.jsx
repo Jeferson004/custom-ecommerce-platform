@@ -32,11 +32,6 @@ function ProductPage() {
 
     return (
         <div className={styles.productContainer}>
-            {/* <header className={styles.header}>
-                <h1 className={styles.title}>Our Products</h1>
-                <p className={styles.subtitle}>Browse our available products.</p>
-            </header> */}
-
             <section>
                 {products.length === 0 ? (
                     <p className={styles.message}>No products found.</p>

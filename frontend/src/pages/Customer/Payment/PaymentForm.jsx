@@ -169,37 +169,42 @@ function PaymentForm({ componentsSdkKey, paymentId, onPaymentVerified }) {
     };
 
     return (
-        <section className="payment-form">
-            <div ref={paymentContainerRef} className="payment-form__container" />
+        <>
+            {/* ========== Payment section ========== */}
+            <section className="payment-section">
+                <div ref={paymentContainerRef} className="payment-section__container" />
 
-            {error && (
-                <p className="payment-form__error" role="alert">
-                    {error}
-                </p>
-            )}
+                {/* ========== States ========== */}
+                {error && (
+                    <p className="payment-section__error" role="alert">
+                        {error}
+                    </p>
+                )}
 
-            {isSessionComplete ? (
-                <button
-                    type="button"
-                    onClick={handleRetryVerification}
-                    disabled={isVerifying}
-                    className="payment-form__submit">
-                    {isVerifying ? 'Verifying payment...' : 'Retry payment verification'}
-                </button>
-            ) : (
-                <button
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={!isReady || isSubmitting || isVerifying}
-                    className="payment-form__submit">
-                    {isSubmitting
-                        ? 'Processing payment...'
-                        : isVerifying
-                          ? 'Verifying payment...'
-                          : 'Pay now'}
-                </button>
-            )}
-        </section>
+                {/* ========== Buttons ========== */}
+                {isSessionComplete ? (
+                    <button
+                        type="button"
+                        onClick={handleRetryVerification}
+                        disabled={isVerifying}
+                        className="payment-section__submit">
+                        {isVerifying ? 'Verifying payment...' : 'Retry payment verification'}
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={handleSubmit}
+                        disabled={!isReady || isSubmitting || isVerifying}
+                        className="payment-section__submit">
+                        {isSubmitting
+                            ? 'Processing payment...'
+                            : isVerifying
+                              ? 'Verifying payment...'
+                              : 'Pay now'}
+                    </button>
+                )}
+            </section>
+        </>
     );
 }
 

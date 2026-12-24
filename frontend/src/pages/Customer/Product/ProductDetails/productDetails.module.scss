@@ -2,18 +2,19 @@
 @use '../../../../styles/mixins' as mix;
 @use '../../../../styles/variables/colors' as clr;
 
+// ========== Products container ==========
 .productsContainer {
     @include mix.customer-section-1;
 }
 
-// Product preview: Mobile first
+// ========== Product preview section ==========
 .productPreviewSection {
     display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
-// Image gallery
+// ========== Image gallery ==========
 .imageGallery {
     display: flex;
     flex-direction: column;
@@ -47,7 +48,7 @@
     text-align: center;
 }
 
-// Thumbnail images
+// ========== Thumbnail images ==========
 .thumbnailList {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -88,6 +89,7 @@
     object-fit: contain;
 }
 
+// ========== Product information ==========
 .productInfo {
     min-width: 0;
 
@@ -121,6 +123,7 @@
     margin-bottom: 24px;
 }
 
+// ========== Add to cart buttons ==========
 .addToCartButton,
 .addToCartDisabledButton {
     width: 100%;
@@ -151,8 +154,19 @@
     cursor: not-allowed;
 }
 
+// ========== Messages and states ==========
 .message {
     padding: 32px 16px;
+}
+
+.error {
+    color: #b42318;
+}
+
+// ========== Other products section ==========
+.otherProductsSection {
+    margin-inline: auto;
+    padding-block: 32px;
 }
 
 .productGrid {
@@ -161,16 +175,7 @@
     gap: 20px 8px;
 }
 
-.error {
-    color: #b42318;
-}
-
-.otherProductsSection {
-    margin-inline: auto;
-    padding-block: 32px;
-}
-
-// Tablet: 768px and above
+// ========== Tablet ==========
 @media (min-width: 768px) {
     .productsContainer {
         padding-block: 40px;
@@ -194,7 +199,7 @@
     }
 }
 
-// Desktop: 1024px and above
+// ========== Desktop ==========
 @media (min-width: 1024px) {
     .productPreviewSection {
         display: grid;

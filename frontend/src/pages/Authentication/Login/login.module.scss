@@ -1,8 +1,9 @@
-.loginContainer {
+.loginSection {
     width: min(100% - 2rem, 420px);
-    margin: 120px auto;
     height: 100%;
+    margin: 120px auto;
 
+    // ========== Header and description ==========
     .headerAndDescription {
         display: flex;
         flex-direction: column;
@@ -10,29 +11,42 @@
         margin-bottom: 18px;
     }
 
+    // ========== Form ==========
     form {
         display: flex;
         flex-direction: column;
         row-gap: 18px;
     }
 
-    .labelAndInput,
-    .buttonAndLink {
+    // ========== Form fields ==========
+    .labelAndInput {
         display: flex;
         flex-direction: column;
         row-gap: 8px;
     }
 
-    .buttonAndLink p:last-child {
-        text-align: center;
-    }
-
     input {
         width: 100%;
-        padding: 0.75rem;
+        padding: 8px 12px;
         border: 1px solid #ccc;
         border-radius: 6px;
         font: inherit;
+    }
+
+    // ========== Error messages ==========
+    .error {
+        color: #c62828;
+    }
+
+    // ========== Button and links ==========
+    .buttonAndLink {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+
+        p:last-child {
+            text-align: center;
+        }
     }
 
     button {
@@ -41,14 +55,10 @@
         border-radius: 6px;
         cursor: pointer;
         font: inherit;
-    }
 
-    button:disabled {
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
-
-    .error {
-        color: #c62828;
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
     }
 }

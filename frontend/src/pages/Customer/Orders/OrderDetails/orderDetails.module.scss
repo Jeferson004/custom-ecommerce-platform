@@ -2,7 +2,8 @@
 @use '../../../../styles/mixins' as mix;
 @use '../../../../styles/variables/colors' as clr;
 
-.ordersDetailsSection {
+.ordersDetailsSection,
+.ordersDetailsContainer {
     @include mix.customer-section-2;
 
     h1 {
@@ -191,7 +192,8 @@
 }
 
 @media (min-width: 768px) {
-    .ordersDetailsSection {
+    .ordersDetailsSection,
+    .ordersDetailsContainer {
         max-width: 592px;
     }
 
@@ -205,5 +207,4 @@
 
 // Desktop
 @media (min-width: 1024px) {
-
 }
