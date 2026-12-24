@@ -2,8 +2,9 @@
 @use '../../../styles/mixins' as mix;
 @use '../../../styles/variables/colors' as clr;
 
+// ========== About us section ==========
 .sections {
-    @include mix.customer-section-1;
+    @include mix.customer-section-2;
 }
 
 .aboutus {

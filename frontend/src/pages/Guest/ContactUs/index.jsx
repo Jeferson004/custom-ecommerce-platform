@@ -3,7 +3,7 @@ import styles from './contactus.module.scss';
 function ContactUs() {
     return (
         <>
-            {/* Contact Us Section */}
+            {/* ========== Contact us section ========== */}
             <section className={`${styles.sections} ${styles.contactus}`}>
                 <div className={styles.headerAndDescription}>
                     <h2>Get in touch</h2>

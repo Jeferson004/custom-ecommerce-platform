@@ -2,12 +2,9 @@
 @use '../../../styles/mixins' as mix;
 @use '../../../styles/variables/colors' as clr;
 
+// ========== Contact us section ==========
 .sections {
-    @include mix.customer-section-1;
-}
-
-.sections {
-    @include mix.customer-section-1;
+    @include mix.customer-section-2;
 }
 
 .contactus {
@@ -30,7 +27,7 @@
     }
 
     p {
-        @include mix.typography(text-md, medium);
+        @include mix.typography(text-md, regular);
         color: map.get(clr.$colors, grey-5);
     }
 }
@@ -43,8 +40,11 @@
 
     a,
     p {
-        font-size: 20px;
-        font-weight: 500;
-        line-height: 30px;
+        @include mix.typography(text-md, medium);
+        color: map.get(clr.$colors, grey-5);
+    }
+
+    a {
+        text-decoration: none;
     }
 }

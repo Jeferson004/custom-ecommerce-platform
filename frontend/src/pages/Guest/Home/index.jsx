@@ -45,7 +45,7 @@ function Home() {
 
     return (
         <>
-            {/* Hero Section */}
+            {/* ========== Hero section ========== */}
             <section className={`${styles.sections} ${styles.hero}`}>
                 <div className={styles.headerAndDescription}>
                     <h1>Good finds for everyday life</h1>
@@ -62,7 +62,7 @@ function Home() {
                 </div>
             </section>
 
-            {/* Services Section */}
+            {/* ========== Services section ========== */}
             <section className={`${styles.sections} ${styles.services}`}>
                 <div className={styles.headerAndDescription}>
                     <h2>Shop by category</h2>
@@ -104,7 +104,7 @@ function Home() {
                 </div>
             </section>
 
-            {/* Products Section */}
+            {/* ========== Products section ========== */}
             <section className={`${styles.sections} ${styles.products}`}>
                 <div className={styles.headerAndDescription}>
                     <h2>Shop the favorites</h2>
@@ -141,7 +141,7 @@ function Home() {
                 </div>
             </section>
 
-            {/* Frequently Asked Questions Section */}
+            {/* ========== Frequently Asked Questions section ========== */}
             <section className={`${styles.sections} ${styles.faq}`}>
                 <div className={styles.headerAndDescription}>
                     <h2>Frequently asked questions</h2>
@@ -152,7 +152,7 @@ function Home() {
                 <Accordion items={faqs} defaultOpenId="dimensions" />
             </section>
 
-            {/* CTA Section */}
+            {/* ========== CTA section ========== */}
             <section className={`${styles.sections} ${styles.cta}`}>
                 <div className={styles.headerAndDescription}>
                     <h1>Find your next favorite</h1>
