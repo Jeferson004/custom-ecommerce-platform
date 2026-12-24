@@ -140,7 +140,7 @@ function AdminOrders() {
                     </p>
                 ) : (
                     <div className={styles.tableWrapper}>
-                        <table className={styles.dataTable}>
+                        <table className={styles.table}>
                             <thead>
                                 <tr>
                                     <th>Order ID</th>

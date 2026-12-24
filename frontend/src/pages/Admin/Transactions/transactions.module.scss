@@ -41,19 +41,22 @@
         padding: 12px;
         text-align: left;
         border-bottom: 1px solid map.get(clr.$colors, grey-2);
-        @include mix.typography(text-sm, medium);
-        color: map.get(clr.$colors, grey-5);
     }
 
     th {
+        @include mix.typography(text-sm, semibold);
         color: map.get(clr.$colors, grey-8);
+    }
+
+    td {
+        @include mix.typography(text-sm, medium);
+        color: map.get(clr.$colors, grey-5);
     }
 
     tr:last-child td {
         border-bottom: none;
     }
 }
-
 .actionButtons {
     button:first-child {
         margin-right: 8px;

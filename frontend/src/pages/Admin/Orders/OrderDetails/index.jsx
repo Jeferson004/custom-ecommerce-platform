@@ -7,6 +7,7 @@ import {
     cancelAdminOrder,
 } from '../../../../api/orders';
 import styles from './orderDetails.module.scss';
+import { RegularButton } from '../../../../components/Buttons'
 
 const formatCurrency = (amount) =>
     new Intl.NumberFormat('en-PH', {
@@ -192,7 +193,7 @@ function AdminOrderDetails() {
     }
 
     return (
-        <main className={styles.container}>
+        <div className={styles.container}>
             <header className={styles.header}>
                 <div>
                     <Link to="/admin/orders">Back to Orders</Link>
@@ -209,7 +210,7 @@ function AdminOrderDetails() {
                 <div className={styles.actions}>
                     {orderActions[order.status]?.length > 0 ? (
                         orderActions[order.status].map((action) => (
-                            <button
+                            <RegularButton
                                 key={action.status ?? action.action}
                                 type="button"
                                 disabled={updating}
@@ -224,7 +225,7 @@ function AdminOrderDetails() {
                                 }}
                                 className={action.action === 'cancel' ? styles.cancelButton : ''}>
                                 {updating ? 'Updating...' : action.label}
-                            </button>
+                            </RegularButton>
                         ))
                     ) : (
                         <p>No available actions for this order.</p>
@@ -374,7 +375,7 @@ function AdminOrderDetails() {
                     </div>
                 )}
             </section>
-        </main>
+        </div>
     );
 }
 

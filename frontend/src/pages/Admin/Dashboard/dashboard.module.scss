@@ -1,3 +1,7 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mix;
+@use '../../../styles/variables/colors' as clr;
+
 .container {
     width: 100%;
     min-width: 0;
@@ -7,16 +11,16 @@
 }
 
 .dashboardHeader {
-    h1 {
+    h2 {
         margin: 0;
-        font-size: 1.75rem;
-        font-weight: 700;
+        @include mix.typography(display-md, bold);
+        color: map.get(clr.$colors, grey-8);
     }
 
     p {
         margin: 6px 0 0;
-        color: #6b7280;
-        font-size: 0.95rem;
+        @include mix.typography(text-md, bold);
+        color: map.get(clr.$colors, grey-8);
     }
 }
 
@@ -25,10 +29,10 @@
     flex-direction: column;
     gap: 16px;
 
-    h2 {
+    h3 {
         margin: 0;
-        font-size: 1.2rem;
-        font-weight: 600;
+        @include mix.typography(text-lg, bold);
+        color: map.get(clr.$colors, grey-8);
     }
 }
 
@@ -41,21 +45,17 @@
 .overviewCard {
     min-width: 0;
     padding: 20px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid map.get(clr.$colors, grey-2);
     border-radius: 10px;
 
-    h3 {
-        margin: 0 0 12px;
-        color: #6b7280;
-        font-size: 0.9rem;
-        font-weight: 500;
+    h4 {
+        @include mix.typography(text-md, medium);
+        color: map.get(clr.$colors, grey-5);
     }
 
     p {
-        margin: 0;
-        font-size: 1.5rem;
-        font-weight: 700;
+        @include mix.typography(display-xs, bold);
+        color: map.get(clr.$colors, grey-8);
         overflow-wrap: anywhere;
     }
 }
@@ -81,7 +81,7 @@
     border: 1px solid #e5e7eb;
     border-radius: 10px;
 
-    h2 {
+    h3 {
         margin: 0 0 16px;
         font-size: 1.1rem;
         font-weight: 600;
@@ -93,7 +93,7 @@
     overflow-x: auto;
 }
 
-.dataTable {
+.table {
     width: 100%;
     border-collapse: collapse;
     white-space: nowrap;
@@ -102,24 +102,27 @@
     td {
         padding: 12px;
         text-align: left;
-        border-bottom: 1px solid #e5e7eb;
-        font-size: 0.875rem;
+        border-bottom: 1px solid map.get(clr.$colors, grey-2);
     }
 
     th {
-        color: #6b7280;
-        font-weight: 600;
-        background: #f9fafb;
+        @include mix.typography(text-sm, semibold);
+        color: map.get(clr.$colors, grey-8);
     }
 
-    tbody tr:last-child td {
+    td {
+        @include mix.typography(text-sm, medium);
+        color: map.get(clr.$colors, grey-5);
+    }
+
+    tr:last-child td {
         border-bottom: none;
     }
 }
 
 .emptyMessage,
 .stateMessage {
-    color: #6b7280;
+    color: map.get(clr.$colors, grey-5);
     font-size: 0.95rem;
 }
 

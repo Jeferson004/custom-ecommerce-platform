@@ -74,7 +74,7 @@
             border: none;
             border-radius: 6px;
             background-color: transparent;
-            color: map.get(clr.$colors, black);
+            color: map.get(clr.$colors, grey-8);
             text-decoration: none;
             text-align: left;
             cursor: pointer;
@@ -87,7 +87,7 @@
 
         .activeLink {
             border-radius: 0;
-            border-bottom: 2px solid map.get(clr.$colors, black);
+            border-bottom: 2px solid map.get(clr.$colors, grey-8);
             color: map.get(clr.$colors, grey-8);
             font-weight: 700;
         }
@@ -183,6 +183,7 @@
         background-color: transparent;
         box-shadow: none;
         overflow: visible;
+        row-gap: 16px;
     }
 
     .sidebarOpen {

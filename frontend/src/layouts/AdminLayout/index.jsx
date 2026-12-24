@@ -9,17 +9,20 @@ import styles from './adminLayout.module.scss';
 
 function AdminLayout() {
     const { isOpen, toggle, close } = useToggle();
-    const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+
+    // Mobile sidebar applies below 768px.
+    const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+
     const sidebarRef = useRef(null);
     const menuButtonRef = useRef(null);
     const wasOpen = useRef(false);
 
-    // Detect whether the layout is using the mobile sidebar.
+    // Detect tablet and desktop breakpoints.
     useEffect(() => {
-        const mediaQuery = window.matchMedia('(max-width: 768px)');
+        const mediaQuery = window.matchMedia('(min-width: 1024px)');
 
         const handleChange = (event) => {
-            setIsMobile(event.matches);
+            setIsDesktop(event.matches);
         };
 
         mediaQuery.addEventListener('change', handleChange);
@@ -31,7 +34,7 @@ function AdminLayout() {
 
     // Manage focus when opening and closing the mobile sidebar.
     useEffect(() => {
-        if (isOpen && isMobile) {
+        if (isOpen && !isDesktop) {
             const firstFocusable = sidebarRef.current?.querySelector('a[href], button:not(:disabled)');
 
             firstFocusable?.focus();
@@ -40,11 +43,11 @@ function AdminLayout() {
             menuButtonRef.current?.focus();
             wasOpen.current = false;
         }
-    }, [isOpen, isMobile]);
+    }, [isOpen, isDesktop]);
 
-    // Handle Escape and contain keyboard focus inside the open sidebar.
+    // Handle Escape and contain keyboard focus inside the mobile sidebar.
     useEffect(() => {
-        if (!isOpen || !isMobile) return;
+        if (!isOpen || isDesktop) return;
 
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
@@ -55,7 +58,9 @@ function AdminLayout() {
 
             if (event.key !== 'Tab') return;
 
-            const focusableElements = sidebarRef.current?.querySelectorAll('a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',);
+            const focusableElements = sidebarRef.current?.querySelectorAll(
+                'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+            );
 
             if (!focusableElements?.length) return;
 
@@ -76,18 +81,25 @@ function AdminLayout() {
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [isOpen, isMobile, close]);
+    }, [isOpen, isDesktop, close]);
 
     return (
         <div className={styles.container}>
-            <AdminSidebar ref={sidebarRef} isOpen={isOpen} isMobile={isMobile} onNavigate={close} />
+            <AdminSidebar
+                ref={sidebarRef}
+                isOpen={isOpen}
+                isMobile={!isDesktop}
+                onNavigate={close}
+            />
 
-            {isOpen && isMobile && (
+            {/* Overlay only below 768px */}
+            {isOpen && !isDesktop && (
                 <button
                     type="button"
                     className={styles.sidebarOverlay}
                     onClick={close}
                     aria-label="Close sidebar"
+                    tabIndex={-1}
                 />
             )}
 

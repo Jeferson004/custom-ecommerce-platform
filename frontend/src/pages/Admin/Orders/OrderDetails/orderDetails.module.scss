@@ -1,7 +1,10 @@
+@use 'sass:map';
+@use '../../../../styles/mixins' as mix;
+@use '../../../../styles/variables/colors' as clr;
+
 .container {
     width: 100%;
     min-width: 0;
-    padding: 24px;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -19,7 +22,7 @@
     }
 
     p {
-        color: #6b7280;
+        color: map.get(clr.$colors, grey-5);
         margin: 0;
     }
 
@@ -94,7 +97,7 @@
     }
 
     span {
-        color: #6b7280;
+        color: map.get(clr.$colors, grey-5);
         font-size: 0.875rem;
     }
 
@@ -124,7 +127,7 @@
 
     th {
         background: #f9fafb;
-        color: #6b7280;
+        color: map.get(clr.$colors, grey-5);
         font-weight: 600;
     }
 }
@@ -165,12 +168,12 @@
 
     p {
         margin: 6px 0 0;
-        color: #6b7280;
+        color: map.get(clr.$colors, grey-5);
         font-size: 0.875rem;
     }
 
     time {
-        color: #6b7280;
+        color: map.get(clr.$colors, grey-5);
         font-size: 0.8rem;
         white-space: nowrap;
     }
@@ -182,13 +185,8 @@
     gap: 12px;
 
     button {
-        padding: 10px 16px;
-        border: none;
-        border-radius: 6px;
         background: #2563eb;
         color: #fff;
-        cursor: pointer;
-        font: inherit;
 
         &:hover {
             background: #1d4ed8;
@@ -290,10 +288,6 @@
 }
 
 @media (max-width: 768px) {
-    .container {
-        padding: 16px;
-    }
-
     .infoGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

@@ -74,42 +74,41 @@ function AdminDashboard() {
     return (
         <div className={styles.container}>
             <header className={styles.dashboardHeader}>
-                <h1>Dashboard</h1>
-                <p>Overview of your store's performance.</p>
+                <h2>Dashboard</h2>
             </header>
 
             {/* Overview metrics */}
             <section className={styles.dashboardOverview}>
-                <h2>Overview</h2>
+                <h3>Overview</h3>
 
                 <div className={styles.overviewGrid}>
                     <article className={styles.overviewCard}>
-                        <h3>Total Products</h3>
+                        <h4>Total Products</h4>
                         <p>{overview.total_products}</p>
                     </article>
 
                     <article className={styles.overviewCard}>
-                        <h3>Total Orders</h3>
+                        <h4>Total Orders</h4>
                         <p>{overview.total_orders}</p>
                     </article>
 
                     <article className={styles.overviewCard}>
-                        <h3>Total Customers</h3>
+                        <h4>Total Customers</h4>
                         <p>{overview.total_customers}</p>
                     </article>
 
                     <article className={styles.overviewCard}>
-                        <h3>Total Revenue</h3>
+                        <h4>Total Revenue</h4>
                         <p>{formatCurrency(overview.total_revenue)}</p>
                     </article>
 
                     <article className={styles.overviewCard}>
-                        <h3>Pending Orders</h3>
+                        <h4>Pending Orders</h4>
                         <p>{overview.pending_orders}</p>
                     </article>
 
                     <article className={styles.overviewCard}>
-                        <h3>Low-stock Products</h3>
+                        <h4>Low-stock Products</h4>
                         <p>{overview.low_stock_products}</p>
                     </article>
                 </div>
@@ -123,13 +122,13 @@ function AdminDashboard() {
             {/* Recent orders and low-stock products */}
             <div className={styles.dashboardBottomGrid}>
                 <section className={styles.dashboardSection}>
-                    <h2>Recent Orders</h2>
+                    <h3>Recent Orders</h3>
 
                     {recentOrders.length === 0 ? (
                         <p className={styles.emptyMessage}>No recent orders found.</p>
                     ) : (
                         <div className={styles.tableWrapper}>
-                            <table className={styles.dataTable}>
+                            <table className={styles.table}>
                                 <thead>
                                     <tr>
                                         <th>Order ID</th>
@@ -159,13 +158,13 @@ function AdminDashboard() {
                 </section>
 
                 <section className={styles.dashboardSection}>
-                    <h2>Low-stock Products</h2>
+                    <h3>Low-stock Products</h3>
 
                     {lowStockProducts.length === 0 ? (
                         <p className={styles.emptyMessage}>No low-stock products found.</p>
                     ) : (
                         <div className={styles.tableWrapper}>
-                            <table className={styles.dataTable}>
+                            <table className={styles.table}>
                                 <thead>
                                     <tr>
                                         <th>Product</th>
